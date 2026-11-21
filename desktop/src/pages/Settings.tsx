@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   confirmDeleteAllLogs,
   getAutostartEnabled,
+  selectLogDirectory,
   selectJsonExportPath,
   setAutostartEnabled,
   showNativeMessage,
@@ -16,6 +17,7 @@ import {
   Globe,
   Database,
   Download,
+  FolderOpen,
   Trash2,
   AlertTriangle,
   LogOut,
@@ -26,12 +28,32 @@ export default function Settings() {
   const { user, logout } = useAuth();
   const [autoStart, setAutoStart] = useState(false);
   const [portInput, setPortInput] = useState<string | null>(null);
+  const [logDirectory, setLogDirectory] = useState<string | null>(null);
+  const [detectedLogDirectory, setDetectedLogDirectory] = useState<string | null>(null);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isUpdatingLogDirectory, setIsUpdatingLogDirectory] = useState(false);
 
   useEffect(() => {
     getAutostartEnabled().then(setAutoStart).catch(console.error);
+  }, []);
+
+  const loadLogDirectory = async () => {
+    try {
+      const result = await commands.getLogDirectory();
+      if (result.status === "error") {
+        throw new Error(result.error);
+      }
+      setLogDirectory(result.data.configuredDirectory);
+      setDetectedLogDirectory(result.data.detectedDirectory);
+    } catch (error) {
+      console.error("Failed to load VRChat log directory", error);
+    }
+  };
+
+  useEffect(() => {
+    void loadLogDirectory();
   }, []);
 
   useEffect(() => {
@@ -71,6 +93,43 @@ export default function Settings() {
     } catch (e) {
       console.error(e);
       await showNativeMessage(`Failed to save: ${e}`);
+    }
+  };
+
+  const handleSelectLogDirectory = async () => {
+    const directory = await selectLogDirectory();
+    if (!directory) return;
+
+    setIsUpdatingLogDirectory(true);
+    try {
+      const result = await commands.setLogDirectory(directory);
+      if (result.status === "error") {
+        throw new Error(result.error);
+      }
+      await loadLogDirectory();
+      await showNativeMessage("VRChat log folder saved. Monitoring will switch automatically.");
+    } catch (error) {
+      console.error("Failed to save VRChat log directory", error);
+      await showNativeMessage(`Failed to save VRChat log folder: ${error}`);
+    } finally {
+      setIsUpdatingLogDirectory(false);
+    }
+  };
+
+  const handleResetLogDirectory = async () => {
+    setIsUpdatingLogDirectory(true);
+    try {
+      const result = await commands.setLogDirectory(null);
+      if (result.status === "error") {
+        throw new Error(result.error);
+      }
+      await loadLogDirectory();
+      await showNativeMessage("VRChat log folder reset to automatic detection.");
+    } catch (error) {
+      console.error("Failed to reset VRChat log directory", error);
+      await showNativeMessage(`Failed to reset VRChat log folder: ${error}`);
+    } finally {
+      setIsUpdatingLogDirectory(false);
     }
   };
 
@@ -185,6 +244,48 @@ export default function Settings() {
               />
               <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
             </label>
+          </div>
+        </section>
+
+        <section className="bg-slate-800/40 p-6 rounded-xl border border-slate-700">
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <FolderOpen className="text-orange-400" /> VRChat Logs
+          </h3>
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0">
+              <p className="font-medium">VRChat Log Folder</p>
+              <p id="vrchat-log-folder-help" className="mt-1 text-sm text-slate-400">
+                Select the folder that contains VRChat output_log files. This is useful for
+                custom Steam libraries, Proton, and compatibility layers.
+              </p>
+              <code className="mt-3 block break-all rounded bg-slate-950 px-3 py-2 text-xs text-slate-300">
+                {logDirectory ?? detectedLogDirectory ?? "No log folder detected"}
+              </code>
+              <p className="mt-2 text-xs text-slate-500">
+                {logDirectory ? "Using your selected folder." : "Using automatic detection."}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSelectLogDirectory()}
+                disabled={isUpdatingLogDirectory}
+                aria-describedby="vrchat-log-folder-help"
+                className="rounded-lg bg-slate-700 px-4 py-2 transition hover:bg-slate-600 disabled:opacity-50"
+              >
+                Choose folder
+              </button>
+              {logDirectory && (
+                <button
+                  type="button"
+                  onClick={() => void handleResetLogDirectory()}
+                  disabled={isUpdatingLogDirectory}
+                  className="rounded-lg border border-slate-600 px-4 py-2 transition hover:bg-slate-700 disabled:opacity-50"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
         </section>
 

@@ -1,5 +1,5 @@
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
-import { ask, message, save } from "@tauri-apps/plugin-dialog";
+import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
 import { commands } from "../generated/bindings";
 
 export function getAutostartEnabled(): Promise<boolean> {
@@ -23,6 +23,15 @@ export function selectJsonExportPath(): Promise<string | null> {
     filters: [{ name: "JSON", extensions: ["json"] }],
     defaultPath: "vrcp_logs_backup.json",
   });
+}
+
+export async function selectLogDirectory(): Promise<string | null> {
+  const directory = await open({
+    directory: true,
+    multiple: false,
+    title: "Select VRChat Log Folder",
+  });
+  return typeof directory === "string" ? directory : null;
 }
 
 export function confirmDeleteAllLogs(): Promise<boolean> {

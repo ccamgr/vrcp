@@ -43,6 +43,13 @@ impl SettingsRepository {
         Ok(())
     }
 
+    pub async fn delete_setting(&self, key: &str) -> Result<(), DbErr> {
+        settings::Entity::delete_by_id(key.to_owned())
+            .exec(&self.db)
+            .await?;
+        Ok(())
+    }
+
     /// Save Watcher State
     pub async fn save_watcher_state(&self, state: &WatcherState) -> Result<(), DbErr> {
         // トランザクションで一括保存

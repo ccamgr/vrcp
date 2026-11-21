@@ -10,6 +10,7 @@ on:
 jobs:
   release:
     name: Publish to GitHub Releases
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     
     permissions:
@@ -31,6 +32,12 @@ jobs:
         run: |
           # 保存しておいたファイルから情報を読み込む
           NATIVE_VER=$(cat ./assets/version.txt)
+          TARGET_COMMITISH=$(cat ./assets/commit.txt)
+          SOURCE_REF=$(cat ./assets/source_ref.txt)
+          if [ "$SOURCE_REF" != "refs/heads/main" ]; then
+            echo "The selected build was not created from main: $SOURCE_REF" >&2
+            exit 1
+          fi
           
           # リリース本文を環境変数にセット (複数行対応)
           echo "RELEASE_BODY<<EOF" >> $GITHUB_ENV
@@ -38,6 +45,7 @@ jobs:
           echo "EOF" >> $GITHUB_ENV
           
           echo "NATIVE_VER=$NATIVE_VER" >> $GITHUB_ENV
+          echo "TARGET_COMMITISH=$TARGET_COMMITISH" >> $GITHUB_ENV
           
           # APKファイル名を特定 (ワイルドカードで取得)
           APK_PATH=$(find ./assets -name "*.apk")
@@ -50,6 +58,7 @@ jobs:
           name: VRCP ${{ env.NATIVE_VER }}
           body: ${{ env.RELEASE_BODY }}
           files: ${{ env.APK_PATH }}
+          target_commitish: ${{ env.TARGET_COMMITISH }}
           draft: true
           prerelease: false
         env:

@@ -1,12 +1,23 @@
-name: desktop - Build EXE
+name: desktop - Build
 
 on:
   workflow_dispatch:
+    inputs:
+      build_target:
+        description: Build target
+        required: true
+        default: windows-x64
+        type: choice
+        options:
+          - windows-x64
+          - macos-arm64
+          - macos-x64
+          - linux-x64
 
 jobs:
-  build-windows:
-    name: Build Windows executable
-    runs-on: windows-latest
+  build:
+    name: Build ${{ inputs.build_target }}
+    runs-on: ${{ inputs.build_target == 'windows-x64' && 'windows-latest' || inputs.build_target == 'macos-arm64' && 'macos-latest' || inputs.build_target == 'macos-x64' && 'macos-15-intel' || 'ubuntu-22.04' }}
 
     defaults:
       run:
@@ -18,12 +29,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: setup node
+      - name: Install Linux dependencies
+        if: inputs.build_target == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 file
+
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
 
-      - name: install Rust stable
+      - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
       - name: Rust cache
@@ -31,35 +48,55 @@ jobs:
         with:
           workspaces: './desktop/src-tauri -> target'
 
-      - name: install frontend dependencies
+      - name: Install frontend dependencies
         run: npm install
 
       - name: Sync version metadata
         run: npx tsx tools/sync-version.ts
 
-      - name: Extract Version
-        id: version
+      - name: Prepare build metadata
         shell: bash
         run: |
           VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          echo "APP_VERSION=$VERSION" >> $GITHUB_ENV
-
           mkdir -p build_assets
           echo "$VERSION" > build_assets/version.txt
+          echo "$GITHUB_SHA" > build_assets/commit.txt
+          echo "$GITHUB_REF" > build_assets/source_ref.txt
+          echo "$RUNNER_ARCH" > build_assets/architecture.txt
 
-      - name: Build Tauri App
-        run: npm run tauri build -- --verbose
-
-      # 生成された .exe を探して build_assets にコピー
-      # ※ Tauri v2 の標準的な出力パス: src-tauri/target/release/bundle/nsis/*.exe
-      - name: Collect Artifacts
+      - name: Build desktop app
         shell: bash
         run: |
-          find src-tauri/target/release/bundle/nsis -name "*.exe" -exec cp {} build_assets/ \;
+          case "${{ inputs.build_target }}" in
+            windows-x64)
+              npm run tauri build -- --bundles nsis
+              ;;
+            macos-arm64|macos-x64)
+              APPLE_SIGNING_IDENTITY=- npm run tauri build -- --bundles dmg
+              ;;
+            linux-x64)
+              npm run tauri build -- --bundles deb,appimage
+              ;;
+          esac
 
-      - name: Upload Artifacts
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          case "${{ inputs.build_target }}" in
+            windows-x64)
+              find src-tauri/target/release/bundle/nsis -name "*.exe" -exec cp {} build_assets/ \;
+              ;;
+            macos-arm64|macos-x64)
+              find src-tauri/target/release/bundle/dmg -name "*.dmg" -exec cp {} build_assets/ \;
+              ;;
+            linux-x64)
+              find src-tauri/target/release/bundle -type f \( -name "*.deb" -o -name "*.AppImage" \) -exec cp {} build_assets/ \;
+              ;;
+          esac
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: desktop-build-artifacts
+          name: desktop-build-${{ inputs.build_target }}-artifacts
           path: ./desktop/build_assets/
           retention-days: 3

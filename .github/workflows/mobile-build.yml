@@ -95,6 +95,8 @@ jobs:
           # 次のワークフローに渡すためにファイルに保存
           mkdir -p build_assets
           echo "$NATIVE_VER" > build_assets/version.txt
+          echo "$GITHUB_SHA" > build_assets/commit.txt
+          echo "$GITHUB_REF" > build_assets/source_ref.txt
 
       - name: Determine File Extension
         id: ext

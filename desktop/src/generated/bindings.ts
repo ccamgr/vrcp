@@ -62,6 +62,22 @@ async getSessions(start: number | null, end: number | null) : Promise<Result<Ses
     else return { status: "error", error: e  as any };
 }
 },
+async getLogDirectory() : Promise<Result<LogDirectorySettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_log_directory") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setLogDirectory(directory: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_log_directory", { directory }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async login(username: string, password: string) : Promise<Result<LoginResponse, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("login", { username, password }) };
@@ -159,6 +175,7 @@ export type FriendInstance = { worldId: string; instanceId: string; worldName: s
 export type FriendInstancesResponse = { instances: FriendInstance[]; favoriteSortAvailable: boolean }
 export type FriendPresence = { id: string; displayName: string; iconUrl: string | null; status: string }
 export type Interval = { start: number; end: number }
+export type LogDirectorySettings = { configuredDirectory: string | null; detectedDirectory: string | null }
 export type LogPayload = { event: VrcLogEvent; timestamp: number; hash: number }
 export type LoginResponse = { user: AuthUser | null; requires2fa: boolean; type2fa: string[] }
 export type PlayerInterval = { userId: string; name: string; intervals: Interval[]; totalDurationMs: number }

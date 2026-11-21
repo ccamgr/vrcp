@@ -207,17 +207,64 @@ pub fn parse_log_line(line: &str) -> Option<LogPayload> {
 // Section B: File Watcher Logic
 // ================================================================
 
-fn get_vrc_log_dir() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|path| {
-        path.join("..")
-            .join("LocalLow")
-            .join("VRChat")
-            .join("VRChat")
-    })
+pub const VRCHAT_LOG_DIRECTORY_SETTING: &str = "vrchat_log_directory";
+
+fn default_vrc_log_dirs() -> Vec<PathBuf> {
+    #[cfg(target_os = "windows")]
+    {
+        return dirs::data_local_dir()
+            .map(|path| {
+                vec![path
+                    .join("..")
+                    .join("LocalLow")
+                    .join("VRChat")
+                    .join("VRChat")]
+            })
+            .unwrap_or_default();
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        let Some(home) = dirs::home_dir() else {
+            return Vec::new();
+        };
+        return vec![
+            home.join(".local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"),
+            home.join(".steam/steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"),
+            home.join(".steam/debian-installation/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"),
+            home.join(".var/app/com.valvesoftware.Steam/data/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"),
+        ];
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    {
+        Vec::new()
+    }
 }
 
-fn get_latest_log_path() -> Option<PathBuf> {
-    let log_dir = get_vrc_log_dir()?;
+pub fn detect_vrc_log_dir() -> Option<PathBuf> {
+    default_vrc_log_dirs()
+        .into_iter()
+        .find(|path| path.is_dir())
+}
+
+async fn get_vrc_log_dir(db: &DB) -> Option<PathBuf> {
+    if let Ok(Some(path)) = db
+        .settings()
+        .get_setting(VRCHAT_LOG_DIRECTORY_SETTING)
+        .await
+    {
+        let path = PathBuf::from(path);
+        if path.is_dir() {
+            return Some(path);
+        }
+    }
+
+    detect_vrc_log_dir()
+}
+
+async fn get_latest_log_path(db: &DB) -> Option<PathBuf> {
+    let log_dir = get_vrc_log_dir(db).await?;
     let entries = fs::read_dir(log_dir).ok()?;
 
     let mut logs: Vec<PathBuf> = entries
@@ -232,13 +279,17 @@ fn get_latest_log_path() -> Option<PathBuf> {
         })
         .collect();
 
-    logs.sort_by_key(|path| path.metadata().and_then(|m| m.created()).ok());
+    logs.sort_by_key(|path| {
+        path.metadata()
+            .ok()
+            .and_then(|metadata| metadata.created().or_else(|_| metadata.modified()).ok())
+    });
     logs.last().cloned()
 }
 
 async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherStatus>>) {
     let mut rotation_check_interval = tokio::time::interval(Duration::from_secs(5));
-    let mut current_log_path = get_latest_log_path();
+    let mut current_log_path = get_latest_log_path(&db).await;
 
     let current_path_str = current_log_path
         .as_ref()
@@ -414,7 +465,7 @@ async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherSta
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_millis(500)) => {}
             _ = rotation_check_interval.tick() => {
-                let latest = get_latest_log_path();
+                let latest = get_latest_log_path(&db).await;
 
                 if latest != current_log_path {
                     crate::logging::info("watcher.rotate", &[("status", "detected")]);
@@ -439,14 +490,10 @@ async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherSta
                         }
                     }
 
-                    if let Some(path) = latest {
-                        match File::open(&path) {
-                            Ok(f) => {
-                                reader = Some(BufReader::new(f));
-                            }
-                            Err(_) => reader = None,
-                        }
-                    }
+                    reader = match latest {
+                        Some(path) => File::open(&path).ok().map(BufReader::new),
+                        None => None,
+                    };
                 }
             }
         }

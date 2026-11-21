@@ -10,6 +10,7 @@ on:
 jobs:
   release:
     name: Publish to GitHub Releases
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     
     permissions:
@@ -21,7 +22,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: desktop-build.yml
-          name: desktop-build-artifacts
+          name: desktop-build-windows-x64-artifacts
           run_id: ${{ inputs.run_id }}
           path: ./assets
 
@@ -29,7 +30,14 @@ jobs:
         id: info
         run: |
           VERSION=$(cat ./assets/version.txt)
+          TARGET_COMMITISH=$(cat ./assets/commit.txt)
+          SOURCE_REF=$(cat ./assets/source_ref.txt)
+          if [ "$SOURCE_REF" != "refs/heads/main" ]; then
+            echo "The selected build was not created from main: $SOURCE_REF" >&2
+            exit 1
+          fi
           echo "APP_VERSION=$VERSION" >> $GITHUB_ENV
+          echo "TARGET_COMMITISH=$TARGET_COMMITISH" >> $GITHUB_ENV
           
           # exeファイルのパスを取得
           EXE_PATH=$(find ./assets -name "*.exe")
@@ -42,7 +50,8 @@ jobs:
           name: Desktop App v${{ env.APP_VERSION }}
           body: "Windows Installer for v${{ env.APP_VERSION }}"
           files: ${{ env.EXE_PATH }}
-          draft: false
+          target_commitish: ${{ env.TARGET_COMMITISH }}
+          draft: true
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
