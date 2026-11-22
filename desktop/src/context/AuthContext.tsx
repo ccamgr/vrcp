@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { commands, type AuthUser, type LoginResponse } from "../generated/bindings";
+import { commands, type AuthUser, type LoginResponse } from "../bindings";
 
 type AuthContextValue = {
   user: AuthUser | null;

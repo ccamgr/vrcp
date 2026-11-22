@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLogContext } from "../context/LogContext";
-import { type VrcLogEvent } from "../generated/bindings";
+import { type VrcLogEvent } from "../bindings";
 import { formatDateTime } from "../lib/date";
 
 export default function Monitor() {

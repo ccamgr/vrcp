@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { commands } from "../generated/bindings";
+import { commands } from "../bindings";
 
 export async function sendSelfInvite(worldId: string, instanceId: string): Promise<void> {
   const result = await commands.inviteMyself(worldId, instanceId);

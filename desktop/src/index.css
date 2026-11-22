@@ -3,7 +3,37 @@
 @tailwind utilities;
 
 :root {
-  background-color: #0f172a;
+  color-scheme: dark;
+  --background: 0 0% 6.3%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 19.2%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 13.3%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 193 100% 55%;
+  --primary-foreground: 0 0% 6.3%;
+  --secondary: 155 100% 68.6%;
+  --secondary-foreground: 0 0% 6.3%;
+  --muted: 0 0% 13.3%;
+  --muted-foreground: 0 0% 62.4%;
+  --accent: 193 100% 55%;
+  --accent-foreground: 0 0% 6.3%;
+  --destructive: 0 100% 66.7%;
+  --destructive-foreground: 0 0% 6.3%;
+  --border: 0 0% 35.3%;
+  --input: 0 0% 35.3%;
+  --ring: 193 100% 55%;
+  --radius: 0.5rem;
+  --text: 0 0% 100%;
+  --text-inverted: 0 0% 6.3%;
+  --tertiary: 208 48% 51%;
+  --status-official: 100 47% 44%;
+  --status-official-foreground: 0 0% 100%;
+  --status-modified: 48 73% 63%;
+  --status-modified-foreground: 0 0% 6.3%;
+  --status-unsupported: 0 100% 67%;
+  --status-unsupported-foreground: 0 0% 6.3%;
+  background-color: hsl(var(--background));
 }
 
 html {
@@ -13,6 +43,79 @@ html {
 
 body {
   margin: 0;
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+@layer base {
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .vrcp-card {
+    @apply overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-[0_10px_30px_rgb(0_0_0_/_0.16)];
+  }
+
+  .vrcp-card--interactive {
+    @apply transition duration-150 hover:border-primary/70 hover:shadow-[0_12px_32px_rgb(0_0_0_/_0.28)];
+  }
+
+  .vrcp-button {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .vrcp-button:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .vrcp-button--primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/85;
+  }
+
+  .vrcp-button--secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/85;
+  }
+
+  .vrcp-button--quiet {
+    @apply bg-muted text-foreground hover:bg-card;
+  }
+
+  .vrcp-button--destructive {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/85;
+  }
+
+  .vrcp-button--outline {
+    @apply border border-border bg-transparent text-foreground hover:border-primary/70 hover:bg-muted;
+  }
+
+  .vrcp-button--icon {
+    @apply h-9 min-h-9 w-9 px-0 py-0;
+  }
+
+  .vrcp-chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium;
+  }
+
+  .vrcp-chip--neutral {
+    @apply border-border bg-muted text-muted-foreground;
+  }
+
+  .vrcp-chip--primary {
+    @apply border-primary/50 bg-primary/15 text-primary;
+  }
+
+  .vrcp-chip--success {
+    @apply border-secondary/50 bg-secondary/15 text-secondary;
+  }
+
+  .vrcp-chip--warning {
+    @apply border-yellow-300/40 bg-yellow-300/15 text-yellow-200;
+  }
+
+  .vrcp-chip--danger {
+    @apply border-destructive/50 bg-destructive/15 text-destructive;
+  }
 }

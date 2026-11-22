@@ -1,6 +1,6 @@
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
-import { commands } from "../generated/bindings";
+import { commands } from "../bindings";
 
 export function getAutostartEnabled(): Promise<boolean> {
   return isEnabled();

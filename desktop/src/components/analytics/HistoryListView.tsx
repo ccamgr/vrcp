@@ -3,7 +3,7 @@
 
 import { Check, Clock, ExternalLink, LoaderCircle, MapPin, Send, User } from "lucide-react";
 import { useState } from "react";
-import { PlayerInterval, SessionPayload } from "../../generated/bindings";
+import { PlayerInterval, SessionPayload } from "../../bindings";
 import { formatTime } from "../../lib/date";
 import { confirmDirectLaunch } from "../../lib/native";
 import { launchDirectInstance, sendSelfInvite } from "../../lib/vrchat";

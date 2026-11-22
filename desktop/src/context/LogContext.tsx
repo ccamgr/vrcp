@@ -5,7 +5,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { events, commands, type LogPayload } from "../generated/bindings";
+import { events, commands, type LogPayload } from "../bindings";
 
 interface LogContextType {
   logs: LogPayload[];

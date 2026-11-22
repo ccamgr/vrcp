@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import QRCode from "react-qr-code";
-import { commands } from "../generated/bindings";
+import { commands } from "../bindings";
 import { useLogContext } from "../context/LogContext";
 import { useAuth } from "../context/AuthContext";
 import {

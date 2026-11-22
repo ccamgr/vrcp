@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { commands, SessionPayload } from "../generated/bindings";
+import { commands, SessionPayload } from "../bindings";
 import {
   ArrowDown,
   ArrowUp,

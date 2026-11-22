@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Clock, Globe, Hash, Users } from "lucide-react";
-import { SessionPayload } from "../../generated/bindings";
+import { SessionPayload } from "../../bindings";
 import { formatTime } from "../../lib/date";
 
 // ============================================================================

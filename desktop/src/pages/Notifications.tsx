@@ -1,6 +1,6 @@
 import { Bell, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { commands, type AppNotification } from "../generated/bindings";
+import { commands, type AppNotification } from "../bindings";
 import { useAuth } from "../context/AuthContext";
 
 const unwrap = <T,>(
