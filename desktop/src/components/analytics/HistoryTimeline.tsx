@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import { Clock, Globe, Hash, Users } from "lucide-react";
 import { SessionPayload } from "../../bindings";
 import { formatTime } from "../../lib/date";
+import { Card } from "../ui/Card";
+import { StatusChip } from "../ui/StatusChip";
+import { UserChip } from "../ui/UserChip";
 
 // ============================================================================
 
@@ -98,9 +101,9 @@ export default function HistoryTimeline({
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-900 overflow-hidden relative p-6">
+    <div className="relative flex h-full flex-col overflow-hidden bg-background p-8">
       <div
-        className="flex-1 overflow-auto relative border border-slate-700/50 rounded-xl bg-slate-800/30"
+        className="relative flex-1 overflow-auto rounded-lg border border-border bg-card/40 [scrollbar-gutter:stable] [overscroll-behavior:contain]"
         onMouseMove={handleMouseMove}
       >
         <div
@@ -108,9 +111,9 @@ export default function HistoryTimeline({
           style={{ minWidth: `${LEFT_HEADER_WIDTH + TIMELINE_WIDTH}px` }}
         >
           {/* --- ヘッダー (時間軸ラベル) --- */}
-          <div className="sticky top-0 z-20  border-b border-slate-700 h-10 w-full flex items-end pb-1 backdrop-blur-sm">
+          <div className="sticky top-0 z-20 flex h-10 w-full items-end border-b border-border bg-popover/90 pb-1 backdrop-blur-sm">
             <div
-              className="z-50 sticky left-0 bg-slate-900/90 backdrop-blur-sm flex-shrink-0 px-4 text-xs text-slate-500 font-bold border-r border-slate-700 h-full flex items-center"
+              className="sticky left-0 z-50 flex h-full shrink-0 items-center border-r border-border bg-popover px-4 text-xs font-bold text-muted-foreground backdrop-blur-sm"
               style={{ width: `${LEFT_HEADER_WIDTH}px` }}
             >
               Instance Name
@@ -127,10 +130,10 @@ export default function HistoryTimeline({
                     className="absolute bottom-0 transform -translate-x-1/2 flex flex-col items-center"
                     style={{ left: `${left}%` }}
                   >
-                    <span className="text-[10px] text-slate-400 font-mono mb-1">
+                    <span className="mb-1 font-mono text-[10px] text-muted-foreground">
                       {formatTime(time)}
                     </span>
-                    <div className="h-1.5 w-px bg-slate-600"></div>
+                    <div className="h-1.5 w-px bg-border"></div>
                   </div>
                 );
               })}
@@ -149,7 +152,7 @@ export default function HistoryTimeline({
                 return (
                   <div
                     key={time}
-                    className="absolute top-0 bottom-0 border-l border-slate-700/30 border-dashed"
+                    className="absolute bottom-0 top-0 border-l border-border/50 border-dashed"
                     style={{ left: `${left}%` }}
                   />
                 );
@@ -160,21 +163,21 @@ export default function HistoryTimeline({
             {instanceRows.map((row, rowIndex) => (
               <div
                 key={row.instanceId || rowIndex}
-                className="flex border-b border-slate-700/50 hover:bg-slate-800/20 transition-colors h-[50px]"
+                className="flex h-[50px] border-b border-border/70 transition-colors hover:bg-muted/50"
                 style={{ minWidth: `${LEFT_HEADER_WIDTH + TIMELINE_WIDTH}px` }}
               >
                 {/* 左サイドバー: ワールド名 */}
                 <div
-                  className="z-30 sticky left-0 backdrop-blur-sm flex-shrink-0 p-2 border-r border-slate-700 bg-slate-800/80 flex flex-col justify-center"
+                  className="sticky left-0 z-30 flex shrink-0 flex-col justify-center border-r border-border bg-card/95 p-2 backdrop-blur-sm"
                   style={{ width: `${LEFT_HEADER_WIDTH}px` }}
                 >
                   <div
-                    className="text-xs font-bold text-slate-300 truncate"
+                    className="truncate text-xs font-bold text-foreground"
                     title={row.worldName}
                   >
                     {row.worldName}
                   </div>
-                  <div className="text-[10px] text-slate-500 truncate font-mono">
+                  <div className="truncate font-mono text-[10px] text-muted-foreground">
                     #{row.instanceId ? row.instanceId.split("~")[0] : "???"}
                     {/* InstanceIDが長すぎる場合があるので適当に省略表示 */}
                   </div>
@@ -202,7 +205,7 @@ export default function HistoryTimeline({
                     return (
                       <div
                         key={sIdx}
-                        className="absolute top-1/2 -translate-y-1/2 h-8 rounded bg-blue-600 border border-blue-400/50 hover:bg-blue-400 cursor-pointer z-10 shadow-sm"
+                        className="absolute top-1/2 z-10 h-8 -translate-y-1/2 cursor-pointer rounded border border-primary/50 bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/85"
                         style={{
                           left: `${left}%`,
                           width: `${displayWidth}%`,
@@ -213,7 +216,7 @@ export default function HistoryTimeline({
                         {/* バーが細すぎる場合は文字を出さない */}
                         {displayWidth > 3 && (
                           <div className="w-full h-full flex items-center px-2 overflow-hidden">
-                            <span className="text-[10px] text-white/90 truncate font-medium">
+                            <span className="truncate text-[10px] font-medium text-primary-foreground/90">
                               {Math.floor(session.durationMs / 60000)}m
                             </span>
                           </div>
@@ -231,52 +234,49 @@ export default function HistoryTimeline({
       {/* --- フローティングツールチップ (Portal的に最前面に表示) --- */}
       {hoveredSession && (
         <div
-          className="fixed z-50 pointer-events-none bg-slate-900 border border-slate-600 rounded-lg shadow-xl p-3 w-72 text-left"
+          className="pointer-events-none fixed z-50 w-72 rounded-lg border border-border bg-popover p-4 text-left shadow-xl"
           style={{
             top: Math.min(mousePos.y, window.innerHeight - 300), // 画面下にはみ出さないよう調整
             left: Math.min(mousePos.x, window.innerWidth - 300),
           }}
         >
-          <div className="border-b border-slate-700 pb-2 mb-2">
-            <h4 className="font-bold text-blue-300 text-sm flex items-center gap-2">
+          <div className="mb-3 border-b border-border pb-3">
+            <h4 className="flex items-center gap-2 text-sm font-bold text-primary">
               <Globe size={14} /> {hoveredSession.worldName}
             </h4>
-            <div className="text-[10px] text-slate-400 mt-1 space-y-0.5 font-mono">
+            <div className="mt-1 space-y-0.5 font-mono text-[10px] text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Hash size={10} /> {hoveredSession.instanceId}
               </div>
-              <div className="flex items-center gap-1 text-slate-300">
+              <div className="flex items-center gap-1 text-foreground">
                 <Clock size={10} />
                 {formatTime(hoveredSession.startTime)} -{" "}
                 {formatTime(hoveredSession.endTime)}
-                <span className="bg-slate-800 px-1 rounded ml-1">
+                <StatusChip className="ml-1">
                   {Math.floor(hoveredSession.durationMs / 1000 / 60)} min
-                </span>
+                </StatusChip>
               </div>
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+            <div className="mb-2 flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
               <Users size={12} /> Met Players ({hoveredSession.players.length})
             </div>
             {hoveredSession.players.length === 0 ? (
-              <p className="text-xs text-slate-600 italic">No one met.</p>
+              <p className="text-xs italic text-muted-foreground">No one met.</p>
             ) : (
               <div className="space-y-1">
                 {hoveredSession.players.slice(0, 8).map((p, i) => (
-                  <div
-                    key={i}
-                    className="flex justify-between text-xs text-slate-300"
-                  >
-                    <span className="truncate w-32">{p.name}</span>
-                    <span className="text-slate-500 text-[10px]">
+                  <div key={i} className="flex items-center justify-between gap-2">
+                    <UserChip user={{ displayName: p.name, iconUrl: null, status: "offline" }} />
+                    <span className="text-[10px] text-muted-foreground">
                       {Math.floor(p.totalDurationMs / 60000)}m
                     </span>
                   </div>
                 ))}
                 {hoveredSession.players.length > 8 && (
-                  <div className="text-[10px] text-slate-500 text-center pt-1">
+                  <div className="pt-1 text-center text-[10px] text-muted-foreground">
                     ... and {hoveredSession.players.length - 8} more
                   </div>
                 )}
@@ -287,27 +287,27 @@ export default function HistoryTimeline({
       )}
 
       {/* 統計フッター */}
-      <div className="h-12 bg-slate-800 border-t border-slate-700 flex items-center px-4 gap-6 text-xs text-slate-400 shrink-0">
+      <Card className="mt-5 flex h-12 shrink-0 items-center gap-6 px-4 text-xs text-muted-foreground shadow-none">
         <div>
-          <span className="font-bold text-slate-200">{sessions.length}</span>{" "}
+          <span className="font-bold text-foreground">{sessions.length}</span>{" "}
           Sessions
         </div>
         <div>
-          <span className="font-bold text-slate-200">
+          <span className="font-bold text-foreground">
             {instanceRows.length}
           </span>{" "}
           Unique Instances
         </div>
         <div>
           Total Play:{" "}
-          <span className="font-bold text-blue-300">
+          <span className="font-bold text-primary">
             {Math.floor(
               (sessions.reduce((a, c) => a + c.durationMs, 0) / 3600000) * 10,
             ) / 10}
             h
           </span>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
