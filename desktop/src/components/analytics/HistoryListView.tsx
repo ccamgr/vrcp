@@ -1,14 +1,16 @@
 // ============================================================================
 //  List View Components (Existing)
 
-import { Check, Clock, ExternalLink, LoaderCircle, MapPin, Send, User } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Clock, ExternalLink, LoaderCircle, MapPin, Send } from "lucide-react";
 import { useState } from "react";
 import { PlayerInterval, SessionPayload } from "../../bindings";
 import { formatTime } from "../../lib/date";
 import { confirmDirectLaunch } from "../../lib/native";
 import { launchDirectInstance, sendSelfInvite } from "../../lib/vrchat";
 import { Card } from "../ui/Card";
+import { IconButton } from "../ui/Button";
 import { StatusChip } from "../ui/StatusChip";
+import { UserChip } from "../ui/UserChip";
 
 export default function HistoryListView({
   sessions,
@@ -34,6 +36,18 @@ export default function HistoryListView({
   const [launchFailedSessionId, setLaunchFailedSessionId] = useState<
     number | null
   >(null);
+  const [collapsedSessionIds, setCollapsedSessionIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+
+  const toggleCollapsed = (sourceId: number) => {
+    setCollapsedSessionIds((current) => {
+      const next = new Set(current);
+      if (next.has(sourceId)) next.delete(sourceId);
+      else next.add(sourceId);
+      return next;
+    });
+  };
 
   const handleInvite = async (session: SessionPayload) => {
     const separatorIndex = session.instanceId.indexOf(":");
@@ -103,7 +117,7 @@ export default function HistoryListView({
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="grid grid-cols-1 items-start gap-5 p-8 2xl:grid-cols-2">
       {sessions.map((session, idx) => (
         <SessionCard
           key={`${session.startTime}-${idx}`}
@@ -117,6 +131,8 @@ export default function HistoryListView({
           isLaunched={launchedSessionId === session.sourceId}
           inviteFailed={inviteFailedSessionId === session.sourceId}
           launchFailed={launchFailedSessionId === session.sourceId}
+          collapsed={collapsedSessionIds.has(session.sourceId)}
+          onToggleCollapsed={() => toggleCollapsed(session.sourceId)}
         />
       ))}
     </div>
@@ -134,6 +150,8 @@ function SessionCard({
   isLaunched,
   inviteFailed,
   launchFailed,
+  collapsed,
+  onToggleCollapsed,
 }: {
   session: SessionPayload;
   onInvite: (session: SessionPayload) => void;
@@ -145,6 +163,8 @@ function SessionCard({
   isLaunched: boolean;
   inviteFailed: boolean;
   launchFailed: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
 }) {
   const durationMin = Math.floor(session.durationMs / 1000 / 60);
   const canInvite = session.instanceId.startsWith("wrld_") && session.instanceId.includes(":");
@@ -164,6 +184,7 @@ function SessionCard({
         : isLaunched
           ? "Launch requested"
           : "Launch VRChat and join this instance directly";
+  const contentId = `history-session-${session.sourceId}`;
 
   return (
     <Card className="overflow-hidden">
@@ -186,13 +207,12 @@ function SessionCard({
             {session.players.length} people met
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <IconButton
               onClick={() => onInvite(session)}
               disabled={!canInvite || isInviting || isLaunching || isInvited}
               title={inviteLabel}
               aria-label={inviteLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-blue-500/50 bg-blue-600 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:border-slate-600 disabled:bg-slate-700 disabled:text-slate-400"
+              variant="primary"
             >
               {isInviting ? (
                 <LoaderCircle size={15} className="animate-spin" />
@@ -201,9 +221,8 @@ function SessionCard({
               ) : (
                 <Send size={15} />
               )}
-            </button>
-            <button
-              type="button"
+            </IconButton>
+            <IconButton
               onClick={() => onDirectLaunch(session)}
               disabled={
                 !canInvite ||
@@ -214,7 +233,7 @@ function SessionCard({
               }
               title={launchLabel}
               aria-label={launchLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-emerald-500/50 bg-emerald-600 text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:border-slate-600 disabled:bg-slate-700 disabled:text-slate-400"
+              variant="secondary"
             >
               {isConfirmingLaunch || isLaunching ? (
                 <LoaderCircle size={15} className="animate-spin" />
@@ -223,29 +242,37 @@ function SessionCard({
               ) : (
                 <ExternalLink size={15} />
               )}
-            </button>
+            </IconButton>
+            <IconButton
+              aria-controls={contentId}
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? "Expand session details" : "Minimize session details"}
+              onClick={onToggleCollapsed}
+              title={collapsed ? "Expand details" : "Minimize details"}
+              variant="quiet"
+            >
+              {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </IconButton>
           </div>
         </div>
       </div>
-      {inviteFailed && (
+      {!collapsed && inviteFailed && (
         <p className="border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-xs text-destructive">
           Failed to send the invite. Confirm that you are logged in and the instance is still available.
         </p>
       )}
-      {launchFailed && (
+      {!collapsed && launchFailed && (
         <p className="border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-xs text-destructive">
           Failed to launch VRChat. Confirm that VRChat is installed and the instance is still available.
         </p>
       )}
 
       {/* タイムラインエリア */}
-      <div className="p-4 relative">
+      {!collapsed && <div id={contentId} className="relative p-4">
         {/* 自分 (Self) のベースバー */}
         <div className="mb-4">
           <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1 font-bold text-primary">
-              <User size={12} /> {session.username || "You"}
-            </span>
+            <UserChip user={{ displayName: session.username || "You", iconUrl: null, status: "offline" }} />
             <span>{durationMin} min</span>
           </div>
           <div className="relative h-2 w-full overflow-hidden rounded-full bg-primary/25">
@@ -276,7 +303,7 @@ function SessionCard({
             No other players detected during this session.
           </p>
         )}
-      </div>
+      </div>}
     </Card>
   );
 }
@@ -294,8 +321,8 @@ function PlayerTimelineRow({
 
   return (
     <div className="group">
-      <div className="mb-0.5 flex items-center justify-between text-xs text-foreground">
-        <span className="font-medium truncate w-32">{player.name}</span>
+      <div className="mb-0.5 flex items-center justify-between gap-3 text-xs text-foreground">
+        <UserChip user={{ displayName: player.name, iconUrl: null, status: "offline" }} />
         <span className="text-[10px] text-muted-foreground">
           {pDurationMin > 0 ? `${pDurationMin}m` : "<1m"}
         </span>
