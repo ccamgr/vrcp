@@ -118,4 +118,34 @@ body {
   .vrcp-chip--danger {
     @apply border-destructive/50 bg-destructive/15 text-destructive;
   }
+
+  .vrcp-input {
+    @apply min-h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground;
+  }
+
+  .vrcp-page-header {
+    @apply flex items-center justify-between border-b border-border bg-popover/70 px-8 py-6;
+  }
+
+  .vrcp-empty-state {
+    @apply rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground;
+  }
+
+  .vrcp-alert--error {
+    @apply rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive;
+  }
+}
+
+dialog.vrcp-dialog {
+  @apply w-full max-w-sm rounded-lg border border-border bg-popover p-0 text-foreground shadow-2xl;
+}
+
+dialog.vrcp-dialog::backdrop {
+  background: hsl(var(--background) / 0.78);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.vrcp-dialog:modal {
+  overscroll-behavior: contain;
 }

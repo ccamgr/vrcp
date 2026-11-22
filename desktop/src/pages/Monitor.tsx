@@ -2,6 +2,9 @@ import { useEffect, useRef } from "react";
 import { useLogContext } from "../context/LogContext";
 import { type VrcLogEvent } from "../bindings";
 import { formatDateTime } from "../lib/date";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { StatusChip } from "../components/ui/StatusChip";
 
 export default function Monitor() {
   const { logs, clearLogs } = useLogContext();
@@ -49,20 +52,21 @@ export default function Monitor() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <header className="flex justify-between items-center p-6">
-        <h2 className="text-2xl font-bold">Realtime Logs</h2>
-        <div className="flex gap-4 text-sm text-slate-400">
-          <span>Total: {logs.length}</span>
-          <button onClick={clearLogs} className="hover:text-red-400 transition">
-            Clear
-          </button>
+    <div className="flex h-full flex-col overflow-hidden">
+      <header className="vrcp-page-header">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Realtime Logs</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Events detected from VRChat.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <StatusChip>{logs.length} events</StatusChip>
+          <Button onClick={clearLogs} variant="destructive">Clear</Button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto bg-slate-800/50 rounded-xl m-6 shadow-inner border border-slate-700/50 font-mono text-sm">
+      <Card className="m-6 flex-1 overflow-y-auto font-mono text-sm">
         {logs.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-slate-500">
+          <div className="flex h-full items-center justify-center text-muted-foreground">
             Running... Waiting for logs.
           </div>
         ) : (
@@ -71,9 +75,9 @@ export default function Monitor() {
             return (
               <div
                 key={log.hash}
-                className="flex mb-1 border-b border-slate-700/30 pb-1 hover:bg-slate-700/30"
+                className="flex border-b border-border/60 px-4 py-2 hover:bg-muted/70"
               >
-                <span className="text-slate-500 mr-4 select-none w-36 shrink-0 text-xs py-0.5">
+                <span className="mr-4 w-36 shrink-0 select-none py-0.5 text-xs text-muted-foreground">
                   {formatDateTime(log.timestamp)}
                 </span>
                 <span
@@ -81,13 +85,13 @@ export default function Monitor() {
                 >
                   {log.event.type}
                 </span>
-                <span className="break-all text-slate-200">{text}</span>
+                <span className="break-all text-foreground">{text}</span>
               </div>
             );
           })
         )}
         <div ref={bottomRef} />
-      </div>
+      </Card>
     </div>
   );
 }

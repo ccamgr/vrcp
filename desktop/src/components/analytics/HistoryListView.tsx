@@ -7,6 +7,8 @@ import { PlayerInterval, SessionPayload } from "../../bindings";
 import { formatTime } from "../../lib/date";
 import { confirmDirectLaunch } from "../../lib/native";
 import { launchDirectInstance, sendSelfInvite } from "../../lib/vrchat";
+import { Card } from "../ui/Card";
+import { StatusChip } from "../ui/StatusChip";
 
 export default function HistoryListView({
   sessions,
@@ -164,25 +166,23 @@ function SessionCard({
           : "Launch VRChat and join this instance directly";
 
   return (
-    <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-sm">
+    <Card className="overflow-hidden">
       {/* セッションヘッダー */}
-      <div className="bg-slate-700/50 px-4 py-3 flex justify-between items-center border-b border-slate-700">
+      <div className="flex items-center justify-between border-b border-border bg-muted/60 px-4 py-3">
         <div>
-          <h3 className="font-bold text-lg text-blue-200 flex items-center gap-2">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-primary">
             <MapPin size={18} /> {session.worldName}
           </h3>
-          <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-3">
+          <div className="mt-0.5 flex items-center gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <Clock size={12} /> {formatTime(session.startTime)} -{" "}
               {formatTime(session.endTime)}
             </span>
-            <span className="bg-slate-700 px-1.5 rounded text-[10px]">
-              {durationMin} min
-            </span>
+            <StatusChip>{durationMin} min</StatusChip>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-right text-xs text-slate-500 hidden sm:block">
+          <div className="hidden text-right text-xs text-muted-foreground sm:block">
             {session.players.length} people met
           </div>
           <div className="flex items-center gap-2">
@@ -228,12 +228,12 @@ function SessionCard({
         </div>
       </div>
       {inviteFailed && (
-        <p className="border-b border-slate-700 bg-red-950/40 px-4 py-2 text-xs text-red-300">
+        <p className="border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-xs text-destructive">
           Failed to send the invite. Confirm that you are logged in and the instance is still available.
         </p>
       )}
       {launchFailed && (
-        <p className="border-b border-slate-700 bg-red-950/40 px-4 py-2 text-xs text-red-300">
+        <p className="border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-xs text-destructive">
           Failed to launch VRChat. Confirm that VRChat is installed and the instance is still available.
         </p>
       )}
@@ -242,22 +242,22 @@ function SessionCard({
       <div className="p-4 relative">
         {/* 自分 (Self) のベースバー */}
         <div className="mb-4">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
-            <span className="flex items-center gap-1 font-bold text-blue-400">
+          <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
+            <span className="flex items-center gap-1 font-bold text-primary">
               <User size={12} /> {session.username || "You"}
             </span>
             <span>{durationMin} min</span>
           </div>
-          <div className="h-2 bg-blue-500/30 rounded-full w-full relative overflow-hidden">
+          <div className="relative h-2 w-full overflow-hidden rounded-full bg-primary/25">
             {/* 自分はずっといるので全幅 */}
-            <div className="absolute top-0 left-0 h-full bg-blue-500 w-full opacity-50" />
+            <div className="absolute left-0 top-0 h-full w-full bg-primary opacity-50" />
           </div>
         </div>
 
         {/* 他のプレイヤーリスト */}
         {session.players.length > 0 && (
-          <div className="space-y-2 mt-2 border-t border-slate-700/50 pt-2">
-            <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-2">
+          <div className="mt-2 space-y-2 border-t border-border pt-2">
+            <div className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
               Met Players
             </div>
             {session.players.map((player) => (
@@ -272,12 +272,12 @@ function SessionCard({
         )}
 
         {session.players.length === 0 && (
-          <p className="text-xs text-slate-600 italic">
+          <p className="text-xs italic text-muted-foreground">
             No other players detected during this session.
           </p>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -294,15 +294,15 @@ function PlayerTimelineRow({
 
   return (
     <div className="group">
-      <div className="flex items-center justify-between text-xs text-slate-300 mb-0.5">
+      <div className="mb-0.5 flex items-center justify-between text-xs text-foreground">
         <span className="font-medium truncate w-32">{player.name}</span>
-        <span className="text-[10px] text-slate-500">
+        <span className="text-[10px] text-muted-foreground">
           {pDurationMin > 0 ? `${pDurationMin}m` : "<1m"}
         </span>
       </div>
 
       {/* タイムラインバーの背景 */}
-      <div className="h-1.5 bg-slate-700/50 rounded-full w-full relative">
+      <div className="relative h-1.5 w-full rounded-full bg-muted">
         {/* 滞在区間の描画 (複数回出入りに対応) */}
         {player.intervals.map((interval, i) => {
           // セッション開始からの経過時間(%)を計算
@@ -319,7 +319,7 @@ function PlayerTimelineRow({
           return (
             <div
               key={i}
-              className="absolute top-0 h-full bg-green-500 rounded-full opacity-70 group-hover:opacity-100 transition-opacity"
+              className="absolute top-0 h-full rounded-full bg-secondary opacity-70 transition-opacity group-hover:opacity-100"
               style={{
                 left: `${startPercent}%`,
                 width: `${widthPercent}%`,

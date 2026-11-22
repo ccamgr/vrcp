@@ -11,6 +11,8 @@ import {
 import HistoryListView from "../components/analytics/HistoryListView";
 import HistoryTimeline from "../components/analytics/HistoryTimeline";
 import { formatDate } from "../lib/date";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
 
 export default function Analytics() {
   const [targetDate, setTargetDate] = useState<string>(
@@ -85,79 +87,79 @@ export default function Analytics() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <header className="flex justify-between items-center p-6">
-        <h2 className="text-2xl font-bold">History</h2>
+    <div className="flex h-full flex-col overflow-hidden">
+      <header className="vrcp-page-header">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">History</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Your recent VRChat sessions.</p>
+        </div>
         <div className="flex items-center gap-4">
           {/* 表示モード切り替えスイッチ */}
-          <div className="flex bg-slate-900 rounded-lg p-1 border border-slate-700">
+          <Card className="flex gap-1 p-1 shadow-none">
             <button
               onClick={() => setViewMode("list")}
-              className={`p-1 w-24 justify-center rounded flex items-center gap-2 text-sm transition ${viewMode === "list" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}
+              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               <LayoutList size={16} />{" "}
               <span className="hidden md:inline">List</span>
             </button>
             <button
               onClick={() => setViewMode("timeline")}
-              className={`p-1 w-24 justify-center rounded flex items-center gap-2 text-sm transition ${viewMode === "timeline" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}
+              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "timeline" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               <BarChart3 size={16} />{" "}
               <span className="hidden md:inline">Timeline</span>
             </button>
-          </div>
+          </Card>
 
           {viewMode === "list" && (
-            <button
-              type="button"
+            <Button
               onClick={() =>
                 setListOrder((current) =>
                   current === "desc" ? "asc" : "desc",
                 )
               }
-              className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-300 transition hover:text-white"
+              icon={listOrder === "desc" ? <ArrowDown size={16} /> : <ArrowUp size={16} />}
+              variant="outline"
               title="Sort sessions by start time"
             >
-              {listOrder === "desc" ? (
-                <ArrowDown size={16} />
-              ) : (
-                <ArrowUp size={16} />
-              )}
               {listOrder === "desc" ? "Newest" : "Oldest"}
-            </button>
+            </Button>
           )}
 
           {/* 日付操作 */}
-          <div className="flex gap-2 bg-slate-900 rounded-lg p-1 border border-slate-700">
-            <button
+          <Card className="flex gap-2 p-1 shadow-none">
+            <Button
               onClick={() => handleDateChange(-1)}
-              className="p-1 hover:bg-slate-700 rounded transition"
+              className="min-h-8 px-1"
+              variant="quiet"
             >
               <ChevronLeft size={20} />
-            </button>
+            </Button>
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className="bg-transparent text-center focus:outline-none font-mono text-sm w-32 text-white [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+              className="w-32 bg-transparent text-center font-mono text-sm text-foreground [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:invert"
             />
-            <button
+            <Button
               onClick={() => handleDateChange(1)}
-              className="p-1 hover:bg-slate-700 rounded transition"
+              className="min-h-8 px-1"
+              variant="quiet"
             >
               <ChevronRight size={20} />
-            </button>
-          </div>
+            </Button>
+          </Card>
         </div>
       </header>
 
-      <div className="flex-1 overflow-hidden relative">
+      <div className="relative flex-1 overflow-hidden bg-background">
         {loading ? (
-          <div className="flex items-center justify-center h-full text-slate-500">
+          <div className="flex h-full items-center justify-center text-muted-foreground">
             Loading logs...
           </div>
         ) : sessions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-slate-500">
+          <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
             <p className="text-lg">No activity recorded on this day.</p>
             <p className="text-sm opacity-60">
               Try selecting a different date.
