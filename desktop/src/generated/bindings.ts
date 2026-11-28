@@ -6,6 +6,9 @@
 
 
 export const commands = {
+async getVrchatProcessStatus() : Promise<ProcessStatus> {
+    return await TAURI_INVOKE("get_vrchat_process_status");
+},
 async setServerPort(port: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_server_port", { port }) };
@@ -179,6 +182,7 @@ export type LogDirectorySettings = { configuredDirectory: string | null; detecte
 export type LogPayload = { event: VrcLogEvent; timestamp: number; hash: number }
 export type LoginResponse = { user: AuthUser | null; requires2fa: boolean; type2fa: string[] }
 export type PlayerInterval = { userId: string; name: string; intervals: Interval[]; totalDurationMs: number }
+export type ProcessStatus = "unknown" | "running" | "stopped"
 export type SessionPayload = { sourceId: number; worldName: string; instanceId: string; startTime: number; endTime: number; durationMs: number; username: string | null; players: PlayerInterval[] }
 export type VrcLogEvent = { type: "AppStart" } | { type: "AppStop" } | { type: "InvalidAppStop" } | { type: "Login"; data: { username: string; user_id: string } } | { type: "WorldEnter"; data: { world_name: string } } | { type: "InstanceJoin"; data: { world_id: string; instance_id: string } } | { type: "PlayerJoin"; data: { player_name: string; user_id: string } } | { type: "PlayerLeft"; data: { player_name: string; user_id: string } } | { type: "SelfLeft" }
 

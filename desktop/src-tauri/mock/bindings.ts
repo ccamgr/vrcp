@@ -150,6 +150,9 @@ let configuredDirectory: string | null = null;
 const ok = <T>(data: T) => ({ status: "ok" as const, data });
 
 export const mockCommands: Commands = {
+  async getVrchatProcessStatus() {
+    return "running";
+  },
   async setServerPort(port) {
     serverPort = port;
     return ok(null);

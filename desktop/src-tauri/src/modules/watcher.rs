@@ -20,6 +20,7 @@ use tauri_specta::Event;
 pub struct WatcherStatus {
     pub is_app_running: bool,
     pub last_seen_timestamp: i64,
+    pub process: super::process::ProcessStatus,
 }
 
 pub struct WatcherService {
@@ -289,6 +290,9 @@ async fn get_latest_log_path(db: &DB) -> Option<PathBuf> {
 
 async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherStatus>>) {
     let mut rotation_check_interval = tokio::time::interval(Duration::from_secs(5));
+    let mut process_check_interval = tokio::time::interval(Duration::from_secs(10));
+    let mut process = super::process::ProcessStatus::Unknown;
+    let mut stopped_at: Option<Instant> = None;
     let mut current_log_path = get_latest_log_path(&db).await;
 
     let current_path_str = current_log_path
@@ -362,84 +366,101 @@ async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherSta
     let mut line = String::new();
     let mut last_db_sync = Instant::now();
     let mut last_session_activity_timestamp = last_seen_timestamp;
+    let mut pending_bytes = 0usize;
+    let mut consecutive_reads = 0usize;
 
     loop {
         let mut read_success = false;
         let mut state_changed = false;
+        let mut at_eof = false;
 
-        if let Some(r) = &mut reader {
-            match r.read_line(&mut line) {
-                Ok(0) => { /* EOF */ }
-                Ok(bytes_read) => {
-                    current_position += bytes_read as u64;
+        if pending_bytes == 0 {
+            if let Some(r) = &mut reader {
+                match r.read_line(&mut line) {
+                    Ok(0) => {
+                        at_eof = true;
+                    }
+                    Ok(bytes_read) => {
+                        pending_bytes = bytes_read;
+                    }
+                    Err(e) => {
+                        line.clear();
+                        crate::logging::error("watcher.read", &[("error", &e.to_string())]);
+                        if let Err(error) = r.seek(SeekFrom::Start(current_position)) {
+                            crate::logging::error("watcher.seek", &[("error", &error.to_string())]);
+                            reader = None;
+                        }
+                    }
+                }
+            }
+        }
 
-                    let timestamp = extract_timestamp(&line);
-                    let records_activity = if let Some(payload) = parse_log_line(&line) {
-                        let records_activity = matches!(&payload.event, VrcLogEvent::SelfLeft);
-                        match payload.event {
-                            VrcLogEvent::AppStart => {
-                                is_app_running = true;
-                                state_changed = true;
-                            }
-                            VrcLogEvent::AppStop => {
-                                is_app_running = false;
-                                state_changed = true;
-                            }
-                            _ => {}
+        if pending_bytes > 0 {
+            let mut persisted = true;
+            let timestamp = extract_timestamp(&line);
+            let records_activity = if let Some(payload) = parse_log_line(&line) {
+                let records_activity = matches!(&payload.event, VrcLogEvent::SelfLeft);
+                match db.record_log(&payload).await {
+                    Ok(true) => {
+                        if let Err(error) = LogPayload::emit(&payload, &app) {
+                            crate::logging::error("watcher.emit", &[("error", &error.to_string())]);
                         }
-                        match db.record_log(&payload).await {
-                            Ok(true) => {
-                                if let Err(error) = LogPayload::emit(&payload, &app) {
-                                    crate::logging::error(
-                                        "watcher.emit",
-                                        &[("error", &error.to_string())],
-                                    );
-                                }
-                            }
-                            Ok(false) => {}
-                            Err(error) => {
-                                crate::logging::error(
-                                    "watcher.record",
-                                    &[("error", &error.to_string())],
-                                );
-                            }
+                    }
+                    Ok(false) => {}
+                    Err(error) => {
+                        persisted = false;
+                        crate::logging::error("watcher.record", &[("error", &error.to_string())]);
+                    }
+                }
+                if persisted {
+                    match payload.event {
+                        VrcLogEvent::AppStart => {
+                            is_app_running = true;
+                            state_changed = true;
                         }
-                        records_activity
+                        VrcLogEvent::AppStop => {
+                            is_app_running = false;
+                            state_changed = true;
+                        }
+                        _ => {}
+                    }
+                }
+                records_activity
+            } else {
+                true
+            };
+
+            if persisted && records_activity {
+                if let Some(timestamp) =
+                    timestamp.filter(|timestamp| *timestamp > last_session_activity_timestamp)
+                {
+                    if let Err(error) = db.touch_active_session(timestamp).await {
+                        persisted = false;
+                        crate::logging::error(
+                            "watcher.session_activity",
+                            &[("error", &error.to_string())],
+                        );
                     } else {
-                        true
-                    };
-
-                    if records_activity {
-                        if let Some(timestamp) = timestamp
-                            .filter(|timestamp| *timestamp > last_session_activity_timestamp)
-                        {
-                            if let Err(error) = db.touch_active_session(timestamp).await {
-                                crate::logging::error(
-                                    "watcher.session_activity",
-                                    &[("error", &error.to_string())],
-                                );
-                            } else {
-                                last_session_activity_timestamp = timestamp;
-                            }
-                        }
+                        last_session_activity_timestamp = timestamp;
                     }
-
-                    if let Some(timestamp) = timestamp {
-                        if timestamp != last_seen_timestamp {
-                            last_seen_timestamp = timestamp;
-                        }
-                    }
-
-                    if let Ok(mut status) = shared_status.write() {
-                        status.is_app_running = is_app_running;
-                        status.last_seen_timestamp = last_seen_timestamp;
-                    }
-                    line.clear();
-                    read_success = true;
                 }
-                Err(e) => {
-                    crate::logging::error("watcher.read", &[("error", &e.to_string())]);
+            }
+
+            if persisted {
+                current_position += pending_bytes as u64;
+                pending_bytes = 0;
+                if let Some(timestamp) = timestamp {
+                    if timestamp != last_seen_timestamp {
+                        last_seen_timestamp = timestamp;
+                    }
                 }
+
+                if let Ok(mut status) = shared_status.write() {
+                    status.is_app_running = is_app_running;
+                    status.last_seen_timestamp = last_seen_timestamp;
+                }
+                line.clear();
+                read_success = true;
             }
         }
 
@@ -458,13 +479,70 @@ async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherSta
             }
         }
 
-        if read_success {
-            continue;
+        if process == super::process::ProcessStatus::Stopped
+            && is_app_running
+            && last_seen_timestamp > 0
+            && at_eof
+            && stopped_at.is_some_and(|at| at.elapsed() >= Duration::from_secs(2))
+            && get_latest_log_path(&db).await == current_log_path
+        {
+            process = tokio::task::spawn_blocking(super::process::check)
+                .await
+                .unwrap_or(super::process::ProcessStatus::Unknown);
+            if let Ok(mut status) = shared_status.write() {
+                status.process = process;
+            }
+            if process == super::process::ProcessStatus::Stopped {
+                let event = VrcLogEvent::InvalidAppStop;
+                let payload = LogPayload {
+                    hash: gen_hash(last_seen_timestamp, &event),
+                    event,
+                    timestamp: last_seen_timestamp,
+                };
+                match db.record_log(&payload).await {
+                    Ok(inserted) => {
+                        if inserted {
+                            let _ = LogPayload::emit(&payload, &app);
+                        }
+                        is_app_running = false;
+                        if let Ok(mut status) = shared_status.write() {
+                            status.is_app_running = false;
+                        }
+                        if let Some(path) = &current_log_path {
+                            let state = WatcherState {
+                                log_path: path.to_string_lossy().to_string(),
+                                is_running: false,
+                                last_timestamp: i64_to_str(last_seen_timestamp),
+                                last_position: current_position,
+                            };
+                            if let Err(error) = db.settings().save_watcher_state(&state).await {
+                                crate::logging::error(
+                                    "watcher.save_state",
+                                    &[("error", &error.to_string())],
+                                );
+                            }
+                        }
+                    }
+                    Err(error) => {
+                        crate::logging::error("watcher.reconcile", &[("error", &error.to_string())])
+                    }
+                }
+            } else {
+                stopped_at = None;
+            }
         }
 
         tokio::select! {
-            _ = tokio::time::sleep(Duration::from_millis(500)) => {}
-            _ = rotation_check_interval.tick() => {
+            biased;
+            _ = process_check_interval.tick() => {
+                let next = tokio::task::spawn_blocking(super::process::check).await.unwrap_or(super::process::ProcessStatus::Unknown);
+                if next == super::process::ProcessStatus::Stopped {
+                    if process != next { stopped_at = Some(Instant::now()); }
+                } else { stopped_at = None; }
+                process = next;
+                if let Ok(mut status) = shared_status.write() { status.process = process; }
+            }
+            _ = rotation_check_interval.tick(), if pending_bytes == 0 && !read_success => {
                 let latest = get_latest_log_path(&db).await;
 
                 if latest != current_log_path {
@@ -496,6 +574,17 @@ async fn watch_loop(app: AppHandle, db: DB, shared_status: Arc<RwLock<WatcherSta
                     };
                 }
             }
+            _ = std::future::ready(()), if read_success => {}
+            _ = tokio::time::sleep(Duration::from_millis(500)), if !read_success => {}
+        }
+        if read_success {
+            consecutive_reads += 1;
+            if consecutive_reads >= 256 {
+                consecutive_reads = 0;
+                tokio::task::yield_now().await;
+            }
+        } else {
+            consecutive_reads = 0;
         }
     }
 }
@@ -508,6 +597,7 @@ pub fn spawn_log_watcher(app: AppHandle, db: DB) -> WatcherService {
     let shared_status = Arc::new(RwLock::new(WatcherStatus {
         is_app_running: false,
         last_seen_timestamp: 0,
+        process: super::process::ProcessStatus::Unknown,
     }));
 
     WatcherService {

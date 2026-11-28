@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { Activity, Settings, BarChart3, Bell, Home, LogIn, UserCircle } from "lucide-react"; // アイコン
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { commands } from "../bindings";
 import { useAuth } from "../context/AuthContext";
 import { Button } from "./ui/Button";
 import LoginDialog from "./LoginDialog";
@@ -9,6 +10,22 @@ export default function Layout() {
   const location = useLocation();
   const { user, isLoading } = useAuth();
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
+  const [processStatus, setProcessStatus] = useState<"unknown" | "running" | "stopped">("unknown");
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const status = await commands.getVrchatProcessStatus();
+        if (active) setProcessStatus(status);
+      } catch {
+        if (active) setProcessStatus("unknown");
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 1_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
 
   const navItems = [
     { path: "/", label: "Top", icon: Home },
@@ -53,6 +70,10 @@ export default function Layout() {
               </Button>
             ))}
         </div>
+
+        <p className="-mt-6 mb-6 px-2 text-xs text-muted-foreground">
+          VRChat: {processStatus === "running" ? "Running" : processStatus === "stopped" ? "Stopped" : "Unknown"}
+        </p>
 
         <nav className="flex flex-col gap-2">
           {navItems.map((item) => {

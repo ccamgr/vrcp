@@ -730,6 +730,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn retrying_a_saved_log_resumes_an_incomplete_projection() {
+        let path = temporary_database_path("retry-projection");
+        let db = DB::new(path).await.expect("database opens");
+        let event = payload(VrcLogEvent::AppStart, 100, 12345);
+        db.backfill_sessions()
+            .await
+            .expect("projection initializes");
+        assert!(db.record_log(&event).await.expect("event is recorded"));
+        db.settings()
+            .set_setting(PROJECTION_STATUS_KEY, "failed")
+            .await
+            .expect("projection failure is recorded");
+
+        assert!(!db.record_log(&event).await.expect("retry succeeds"));
+        assert_eq!(
+            db.settings()
+                .get_setting(PROJECTION_STATUS_KEY)
+                .await
+                .unwrap()
+                .as_deref(),
+            Some("complete")
+        );
+    }
+
+    #[tokio::test]
     async fn projects_a_graceful_session_into_the_existing_payload_shape() {
         let path = temporary_database_path("graceful");
         let db = DB::new(path.clone()).await.expect("database opens");

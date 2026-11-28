@@ -1,6 +1,7 @@
 // src-tauri/src/modules/mod.rs
 
 pub mod http;
+pub mod process;
 pub mod systray;
 pub mod vrcapi;
 pub mod watcher;

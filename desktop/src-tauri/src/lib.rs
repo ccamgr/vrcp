@@ -14,6 +14,17 @@ pub struct Ctx {
     vrcapi: modules::VrcApiService,
 }
 
+#[tauri::command]
+#[specta::specta]
+fn get_vrchat_process_status(state: tauri::State<'_, Ctx>) -> modules::process::ProcessStatus {
+    state
+        ._watcher
+        .status
+        .read()
+        .map(|status| status.process)
+        .unwrap_or(modules::process::ProcessStatus::Unknown)
+}
+
 fn install_startup_panic_hook() {
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |panic_info| {
@@ -29,6 +40,7 @@ fn install_startup_panic_hook() {
 pub fn create_specta_builder() -> SpectaBuilder {
     SpectaBuilder::new()
         .commands(collect_commands![
+            get_vrchat_process_status,
             cmds::http::server::set_server_port,
             cmds::http::server::get_server_port,
             cmds::http::server::get_server_url,

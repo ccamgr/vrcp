@@ -21,6 +21,8 @@ export default function Monitor() {
         return { color: "text-green-500", text: "--- VRChat Started ---" };
       case "AppStop":
         return { color: "text-red-500", text: "--- VRChat Stopped ---" };
+      case "InvalidAppStop":
+        return { color: "text-amber-500", text: "--- VRChat stopped unexpectedly (estimated) ---" };
       case "Login":
         return {
           color: "text-blue-400",

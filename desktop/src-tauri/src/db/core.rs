@@ -71,7 +71,7 @@ impl DB {
             let _guard = self.projection_lock.lock().await;
             self.sessions().record_log(payload).await?
         };
-        if result.rebuild_required {
+        if result.rebuild_required || !result.inserted {
             self.backfill_sessions().await?;
         }
         Ok(result.inserted)
