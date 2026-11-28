@@ -1,6 +1,7 @@
 import { TouchableEx } from "@/components/CustomElements";
 import HistoryListView from "@/components/features/analytics/HistoryListView";
 import HistoryTimeline from "@/components/features/analytics/HistoryTimeline";
+import HistoryCalendar from "@/components/features/analytics/HistoryCalendar";
 import GenericScreen from "@/components/layout/GenericScreen";
 import { spacing } from "@/configs/styles";
 import { useSetting } from "@/contexts/SettingContext";
@@ -24,8 +25,9 @@ export default function Analytics() {
   );
   const [sessions, setSessions] = useState<WorldSession[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<"list" | "timeline">("list");
+  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar">("list");
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
+  const [syncRevision, setSyncRevision] = useState(0);
 
   const listSessions = useMemo(
     () =>
@@ -83,7 +85,10 @@ export default function Analytics() {
           if (!lastSyncTime || now - lastSyncTime > SYNC_INTERVAL) {
             try {
               await syncLogs(false);
-              if (isMounted) await fetchLogs(true);
+              if (isMounted) {
+                await fetchLogs(true);
+                setSyncRevision((revision) => revision + 1);
+              }
             } catch (error) {
               console.error("Automatic log sync failed:", error);
             }
@@ -173,8 +178,17 @@ export default function Analytics() {
                   Timeline
                 </Text>
               </TouchableEx>
+              <TouchableEx
+                style={[styles.modeBtn, viewMode === "calendar" && styles.modeBtnActive]}
+                onPress={() => setViewMode("calendar")}
+              >
+                <Text style={[styles.modeBtnText, viewMode === "calendar" && styles.modeBtnTextActive]}>Calendar</Text>
+              </TouchableEx>
             </View>
 
+          </View>
+
+          {viewMode !== "calendar" && <View style={styles.dateRow}>
             {/* Date Controls */}
             <View style={styles.dateControl}>
               <TouchableEx
@@ -193,12 +207,14 @@ export default function Analytics() {
                 <Text style={styles.dateBtnText}>{">"}</Text>
               </TouchableEx>
             </View>
-          </View>
+          </View>}
         </View>
 
         {/* --- Main Content --- */}
         <View style={styles.contentArea}>
-          {loading ? (
+          {viewMode === "calendar" ? (
+            <HistoryCalendar targetDate={targetDate} getLocalSessions={getLocalSessions} syncRevision={syncRevision} />
+          ) : loading ? (
             <View style={styles.centerContainer}>
               <Text style={{ color: theme.colors.text }}>Loading logs...</Text>
             </View>
@@ -213,10 +229,10 @@ export default function Analytics() {
               sessions={listSessions}
               targetDate={targetDate}
             />
-          ) : (
+          ) : viewMode === "timeline" ? (
             // タイムラインモード
             <HistoryTimeline sessions={sessions} targetDate={targetDate} />
-          )}
+          ) : null}
         </View>
       </View>
     </GenericScreen>
@@ -256,16 +272,17 @@ const styles = StyleSheet.create({
   },
   controlsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
   },
   modeSwitch: {
+    flex: 1,
     flexDirection: "row",
     backgroundColor: "rgba(0,0,0,0.2)",
     borderRadius: 8,
     padding: 2,
   },
   modeBtn: {
+    flex: 1,
+    alignItems: "center",
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 6,
@@ -287,6 +304,10 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.2)",
     borderRadius: 8,
     padding: 2,
+  },
+  dateRow: {
+    alignItems: "flex-end",
+    marginTop: spacing.small,
   },
   dateBtn: {
     padding: 6,

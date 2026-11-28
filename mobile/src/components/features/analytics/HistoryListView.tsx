@@ -11,9 +11,11 @@ import IconSymbol from "@/components/view/icon-components/IconView";
 export default function HistoryListView({
   sessions,
   targetDate,
+  inlineDetails = false,
 }: {
   sessions: WorldSession[];
   targetDate: string;
+  inlineDetails?: boolean;
 }) {
   const theme = useTheme();
 
@@ -41,6 +43,7 @@ export default function HistoryListView({
         visible={!!selectedSession}
         onClose={() => setSelectedSession(null)}
         theme={theme}
+        inline={inlineDetails}
       />
     </View>
   );
@@ -230,11 +233,13 @@ function SessionDetailModal({
   visible,
   onClose,
   theme,
+  inline = false,
 }: {
   session: WorldSession | null;
   visible: boolean;
   onClose: () => void;
   theme: any;
+  inline?: boolean;
 }) {
   const { inviteMyself, isInviting } = useSelfInvite();
 
@@ -253,13 +258,7 @@ function SessionDetailModal({
     }
   };
 
-  return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+  const content = (
       <View style={styles.modalOverlay}>
         <View
           style={[
@@ -343,12 +342,22 @@ function SessionDetailModal({
           </View>
         </View>
       </View>
+  );
+
+  if (inline) {
+    return visible ? <View style={StyleSheet.absoluteFill}>{content}</View> : null;
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {content}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   listViewContainer: {
+    flex: 1,
     padding: spacing.medium,
     gap: spacing.medium,
   },

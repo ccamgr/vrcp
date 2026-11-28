@@ -7,9 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutList,
+  CalendarDays,
 } from "lucide-react";
 import HistoryListView from "../components/analytics/HistoryListView";
 import HistoryTimeline from "../components/analytics/HistoryTimeline";
+import HistoryCalendar from "../components/analytics/HistoryCalendar";
 import { formatDate } from "../lib/date";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -21,7 +23,7 @@ export default function Analytics() {
   const [sessions, setSessions] = useState<SessionPayload[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const [viewMode, setViewMode] = useState<"list" | "timeline">("list");
+  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar">("list");
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
 
   const listSessions = useMemo(
@@ -110,6 +112,12 @@ export default function Analytics() {
               <BarChart3 size={16} />{" "}
               <span className="hidden md:inline">Timeline</span>
             </button>
+            <button
+              onClick={() => setViewMode("calendar")}
+              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "calendar" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <CalendarDays size={16} /> <span>Calendar</span>
+            </button>
           </Card>
 
           {viewMode === "list" && (
@@ -128,7 +136,7 @@ export default function Analytics() {
           )}
 
           {/* 日付操作 */}
-          <Card className="flex gap-2 p-1 shadow-none">
+          {viewMode !== "calendar" && <Card className="flex gap-2 p-1 shadow-none">
             <Button
               onClick={() => handleDateChange(-1)}
               className="min-h-8 px-1"
@@ -149,12 +157,14 @@ export default function Analytics() {
             >
               <ChevronRight size={20} />
             </Button>
-          </Card>
+          </Card>}
         </div>
       </header>
 
       <div className="relative flex-1 overflow-hidden bg-background">
-        {loading ? (
+        {viewMode === "calendar" ? (
+          <HistoryCalendar targetDate={targetDate} />
+        ) : loading ? (
           <div className="flex h-full items-center justify-center text-muted-foreground">
             Loading logs...
           </div>
