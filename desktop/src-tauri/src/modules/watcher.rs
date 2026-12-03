@@ -214,13 +214,11 @@ fn default_vrc_log_dirs() -> Vec<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         return dirs::data_local_dir()
-            .map(|path| {
-                vec![path
-                    .join("..")
-                    .join("LocalLow")
-                    .join("VRChat")
-                    .join("VRChat")]
+            .and_then(|path| {
+                path.parent()
+                    .map(|parent| parent.join("LocalLow").join("VRChat").join("VRChat"))
             })
+            .map(|path| vec![path])
             .unwrap_or_default();
     }
 
