@@ -3,11 +3,8 @@ import { commands, SessionPayload } from "../bindings";
 import {
   ArrowDown,
   ArrowUp,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
-  LayoutList,
-  CalendarDays,
 } from "lucide-react";
 import HistoryListView from "../components/analytics/HistoryListView";
 import HistoryTimeline from "../components/analytics/HistoryTimeline";
@@ -90,36 +87,12 @@ export default function Analytics() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="vrcp-page-header">
+      <header className="vrcp-page-header flex-wrap gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">History</h2>
           <p className="mt-1 text-sm text-muted-foreground">Your recent VRChat sessions.</p>
         </div>
-        <div className="flex items-center gap-4">
-          {/* 表示モード切り替えスイッチ */}
-          <Card className="flex gap-1 p-1 shadow-none">
-            <button
-              onClick={() => setViewMode("list")}
-              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <LayoutList size={16} />{" "}
-              <span className="hidden md:inline">List</span>
-            </button>
-            <button
-              onClick={() => setViewMode("timeline")}
-              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "timeline" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <BarChart3 size={16} />{" "}
-              <span className="hidden md:inline">Timeline</span>
-            </button>
-            <button
-              onClick={() => setViewMode("calendar")}
-              className={`flex w-24 items-center justify-center gap-2 rounded px-2 py-1.5 text-sm transition ${viewMode === "calendar" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <CalendarDays size={16} /> <span>Calendar</span>
-            </button>
-          </Card>
-
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           {viewMode === "list" && (
             <Button
               onClick={() =>
@@ -139,6 +112,7 @@ export default function Analytics() {
           {viewMode !== "calendar" && <Card className="flex gap-2 p-1 shadow-none">
             <Button
               onClick={() => handleDateChange(-1)}
+              aria-label="Previous day"
               className="min-h-8 px-1"
               variant="quiet"
             >
@@ -146,18 +120,32 @@ export default function Analytics() {
             </Button>
             <input
               type="date"
+              aria-label="History date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
               className="w-32 bg-transparent text-center font-mono text-sm text-foreground [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:invert"
             />
             <Button
               onClick={() => handleDateChange(1)}
+              aria-label="Next day"
               className="min-h-8 px-1"
               variant="quiet"
             >
               <ChevronRight size={20} />
             </Button>
           </Card>}
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="sr-only">History view</span>
+            <select
+              value={viewMode}
+              onChange={(event) => setViewMode(event.target.value as "list" | "timeline" | "calendar")}
+              className="min-h-10 rounded-md border border-border bg-card px-3 text-sm text-foreground"
+            >
+              <option value="list">List</option>
+              <option value="timeline">Timeline</option>
+              <option value="calendar">Calendar</option>
+            </select>
+          </label>
         </div>
       </header>
 

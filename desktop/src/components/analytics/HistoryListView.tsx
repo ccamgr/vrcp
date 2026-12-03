@@ -15,9 +15,11 @@ import { UserChip } from "../ui/UserChip";
 export default function HistoryListView({
   sessions,
   targetDate,
+  singleColumn = false,
 }: {
   sessions: SessionPayload[];
   targetDate: string;
+  singleColumn?: boolean;
 }) {
   const [invitingSessionId, setInvitingSessionId] = useState<number | null>(
     null,
@@ -117,7 +119,7 @@ export default function HistoryListView({
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 p-8 2xl:grid-cols-2">
+    <div className={`grid grid-cols-1 items-start gap-5 p-8 ${singleColumn ? "" : "2xl:grid-cols-2"}`}>
       {sessions.map((session, idx) => (
         <SessionCard
           key={`${session.startTime}-${idx}`}
