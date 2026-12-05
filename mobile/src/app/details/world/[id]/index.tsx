@@ -81,8 +81,8 @@ export default function WorldDetail() {
   ): InstanceLike[] => {
     const parsedInstances = [] as InstanceLike[];
     instances?.forEach((item) => {
-      const [id, n_users] = item;
-      if (typeof id !== "string" || typeof n_users !== "number") return;
+      const [id, count] = item;
+      if (typeof id !== "string" || typeof count !== "number") return;
       const parsed = parseInstanceId(id);
       if (!parsed) return;
       const instance = {
@@ -92,16 +92,13 @@ export default function WorldDetail() {
         name: parsed?.name,
         type: parsed.type,
         groupAccessType: parsed?.groupAccessType,
-        n_users: n_users,
+        n_users: count,
         capacity: world?.capacity ?? 0,
         region: parsed?.region ?? "unknown",
       };
       parsedInstances.push(instance);
     });
-    const sortedInstances = parsedInstances.sort(
-      (a, b) => b.n_users - a.n_users,
-    );
-    return sortedInstances;
+    return parsedInstances.sort((a, b) => (b.n_users ?? 0) - (a.n_users ?? 0));
   };
 
   const menuItems: MenuItem[] = useMemo(

@@ -194,12 +194,12 @@ export default function InstanceDetail() {
                     />
                   </TouchableEx>
                 ))}
-                {instance.n_users > friendsInInstance.length && (
+                {instance.userCount > friendsInInstance.length && (
                   <Text style={[styles.moreUser, { color: theme.colors.text }]}>
                     {t(
                       "pages.detail_instance.section_users_more_user_count_other",
                       {
-                        count: instance.n_users - friendsInInstance.length,
+                        count: instance.userCount - friendsInInstance.length,
                       },
                     )}
                   </Text>

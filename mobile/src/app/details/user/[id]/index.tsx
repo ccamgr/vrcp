@@ -160,7 +160,7 @@ export default function UserDetail() {
             image: res.data.world?.thumbnailImageUrl,
             baseInfo: `${res.data.world?.name}`,
             instType: `${getInstanceType(res.data.type)} #${res.data.name}${res.data.displayName ? ` (${res.data.displayName})` : ""}`,
-            capacity: `${res.data.n_users}/${res.data.capacity}`,
+            capacity: `${res.data.userCount}/${res.data.capacity}`,
           });
         }
       } catch (error) {

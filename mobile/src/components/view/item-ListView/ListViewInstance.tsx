@@ -1,6 +1,5 @@
 import { spacing } from "@/configs/styles";
 import { getInstanceType, InstanceLike } from "@/lib/vrchat";
-import { Instance } from "@/generated/vrcapi";
 import { StyleSheet, View } from "react-native";
 import RegionBadge from "../chip-badge/RegionBadge";
 import BaseListView from "./BaseListView";
@@ -14,9 +13,12 @@ interface Props {
 }
 const extractTitle = (data: InstanceLike) =>
   `${getInstanceType(data.type, data.groupAccessType)}  #${data.name}`;
-const extractSubtitles = (data: InstanceLike) => [
-  `${data.n_users} / ${data.capacity}`,
-];
+const extractSubtitles = (data: InstanceLike) => {
+  const count = data.userCount ?? data.n_users;
+  return [
+    `${count == null || count < 0 ? "—" : count} / ${data.capacity == null || data.capacity < 0 ? "—" : data.capacity}`,
+  ];
+};
 
 const ListViewInstance = ({
   instance,
