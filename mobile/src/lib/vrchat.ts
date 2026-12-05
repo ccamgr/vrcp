@@ -3,6 +3,7 @@ import {
   Avatar,
   AvatarPerformance,
   CalendarEvent,
+  CurrentUser,
   FavoritedWorld,
   Group,
   GroupAccessType,
@@ -226,6 +227,20 @@ export function parseLocationString(location: string | undefined): {
   } catch (e) {
     return {};
   }
+}
+
+export function getCurrentUserLocation(user: CurrentUser | undefined): string | undefined {
+  if (!user) return undefined;
+  const instance = user.presence?.instance;
+  const world = user.presence?.world;
+  if (instance) {
+    const parsed = parseLocationString(instance).parsedLocation;
+    if (world?.startsWith("wrld_") && parsed?.instanceId && !parsed.worldId) {
+      return `${world}:${instance}`;
+    }
+    return undefined;
+  }
+  return user.location || undefined;
 }
 // parse instanceId string
 export function parseInstanceId(instanceId: string | undefined):

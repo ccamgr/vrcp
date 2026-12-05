@@ -5,7 +5,7 @@ import LoadingIndicator from "@/components/view/LoadingIndicator";
 import { navigationBarHeight, spacing } from "@/configs/styles";
 import { calcFriendsLocations } from "@/lib/funcs/calcFriendLocations";
 import { routeToInstance, routeToUser } from "@/lib/route";
-import { InstanceLike } from "@/lib/vrchat";
+import { getCurrentUserLocation, InstanceLike } from "@/lib/vrchat";
 import { LimitedUserFriend } from "@/generated/vrcapi";
 import { useTheme } from "@react-navigation/native";
 import React, { useCallback, useMemo, useState } from "react";
@@ -37,6 +37,7 @@ export default function FriendLocations() {
     isLoading: isLoadingCurrentUser,
   } = useCurrentUser();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const currentLocation = getCurrentUserLocation(currentUser);
   const isLoading =
     isLoadingFriends || isLoadingFavorites || isLoadingCurrentUser;
   const refresh = () => {
@@ -54,9 +55,9 @@ export default function FriendLocations() {
       favorites ?? [],
       settings.uiOptions_friendLocationsFilter,
     );
-    return calcFriendsLocations(filteredFriends, true, currentUser?.location);
+    return calcFriendsLocations(filteredFriends, true, currentLocation);
   }, [
-    currentUser?.location,
+    currentLocation,
     favorites,
     friends,
     settings.uiOptions_friendLocationsFilter,
@@ -69,6 +70,8 @@ export default function FriendLocations() {
           <CardViewInstance
             key={instance.id}
             instance={instance}
+            currentUser={currentUser}
+            currentLocation={currentLocation}
             style={styles.cardView}
             onPress={() =>
               routeToInstance(instance.worldId, instance.instanceId)
@@ -77,7 +80,7 @@ export default function FriendLocations() {
         ))}
       </View>
     ),
-    [],
+    [currentUser, currentLocation],
   );
   const renderUnlocItem = useCallback(
     ({ item, index }: { item: LimitedUserFriend[]; index: number }) => (

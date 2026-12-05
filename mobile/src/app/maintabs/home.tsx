@@ -14,7 +14,7 @@ import {
   routeToInstance,
   routeToWorld,
 } from "@/lib/route";
-import { InstanceLike } from "@/lib/vrchat";
+import { getCurrentUserLocation, InstanceLike } from "@/lib/vrchat";
 import { PipelineMessage } from "@/generated/vrcpipline/type";
 import { useLocale, useTheme } from "@react-navigation/native";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -162,6 +162,7 @@ const FriendLocationArea = memo(function FriendLocationArea({
     [refetchFavorites, refetchFriends, refetchCurrentUser],
   );
   const { isRefreshing, onRefresh } = usePullToRefresh(refresh);
+  const currentLocation = getCurrentUserLocation(currentUser);
   const isLoading =
     isLoadingFriends || isLoadingFavorites || isLoadingCurrentUser;
 
@@ -171,9 +172,9 @@ const FriendLocationArea = memo(function FriendLocationArea({
       favorites ?? [],
       settings.uiOptions_homeFriendLocationFilter,
     );
-    return calcFriendsLocations(filteredFriends, false, currentUser?.location);
+    return calcFriendsLocations(filteredFriends, false, currentLocation);
   }, [
-    currentUser?.location,
+    currentLocation,
     favorites,
     friends,
     settings.uiOptions_homeFriendLocationFilter,
@@ -183,11 +184,13 @@ const FriendLocationArea = memo(function FriendLocationArea({
     ({ item }: { item: InstanceLike }) => (
       <CardViewInstance
         instance={item}
+        currentUser={currentUser}
+        currentLocation={currentLocation}
         style={styles.cardView}
         onPress={() => routeToInstance(item.worldId, item.instanceId)}
       />
     ),
-    [],
+    [currentUser, currentLocation],
   );
   const emptyComponent = useCallback(
     () => (

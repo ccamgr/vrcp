@@ -5,7 +5,7 @@ import LinkChip from "@/components/view/chip-badge/LinkChip";
 import RegionBadge from "@/components/view/chip-badge/RegionBadge";
 import CardViewUserDetail from "@/components/view/item-CardView/detail/CardViewUserDetail";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
-import { navigationBarHeight, radius, spacing } from "@/configs/styles";
+import { fontSize, navigationBarHeight, radius, spacing } from "@/configs/styles";
 import { useTheme } from "@react-navigation/native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -17,7 +17,10 @@ import {
   View,
 } from "react-native";
 import ImagePreview from "@/components/view/ImagePreview";
-import { getUserIconUrl, getUserProfilePicUrl } from "@/lib/vrchat";
+import { getCurrentUserLocation, getInstanceType, getUserIconUrl, getUserProfilePicUrl, parseLocationString } from "@/lib/vrchat";
+import { useVRChat } from "@/contexts/VRChatContext";
+import { useQuery } from "@tanstack/react-query";
+import CachedImage from "@/components/CachedImage";
 import { toUserPresentation } from "@/lib/vrcapiModels";
 import ChangeStatusModal from "@/components/modals/ChangeStatusModal";
 import { MenuItem } from "@/components/layout/type";
@@ -29,6 +32,7 @@ import {
   routeToFavorites,
   routeToAvatars,
   routeToGroups,
+  routeToInstance,
   routeToPrints,
   routeToWorlds,
 } from "@/lib/route";
@@ -42,7 +46,16 @@ import { TouchableEx } from "@/components/CustomElements";
 export default function Profile() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const vrc = useVRChat();
   const { data: currentUser, refetch } = useCurrentUser();
+  const location = parseLocationString(getCurrentUserLocation(currentUser));
+  const worldId = location.parsedLocation?.worldId;
+  const instanceId = location.parsedLocation?.instanceId;
+  const instance = useQuery({
+    queryKey: ["profileLocation", currentUser?.id, worldId, instanceId],
+    queryFn: async () => (await vrc.instancesApi.getInstance({ worldId: worldId!, instanceId: instanceId! })).data,
+    enabled: !!worldId && !!instanceId,
+  });
   const {
     data: publicProfile,
     isError: isPublicProfileError,
@@ -59,8 +72,8 @@ export default function Profile() {
     [currentUser, publicProfile],
   );
   const refreshProfile = useCallback(
-    () => Promise.all([refetch(), refetchPublicProfile()]),
-    [refetch, refetchPublicProfile],
+    () => Promise.all([refetch(), refetchPublicProfile(), ...(worldId && instanceId ? [instance.refetch()] : [])]),
+    [refetch, refetchPublicProfile, worldId, instanceId, instance.refetch],
   );
   const { isRefreshing, onRefresh } = usePullToRefresh(refreshProfile);
 
@@ -166,6 +179,29 @@ export default function Profile() {
               />
             }
           >
+            <DetailItemContainer title={t("pages.detail_user.sectionLabel_location")}>
+              {instance.isLoading && worldId && instanceId ? (
+                <LoadingIndicator size={30} />
+              ) : instance.data && worldId && instanceId ? (
+                <TouchableEx style={styles.location} onPress={() => routeToInstance(worldId, instanceId)}>
+                  {instance.data.world?.thumbnailImageUrl && (
+                    <CachedImage style={styles.locationImage} src={instance.data.world.thumbnailImageUrl} />
+                  )}
+                  <View style={styles.detailItemContent}>
+                    <Text numberOfLines={1} style={{ color: theme.colors.text }}>{instance.data.world?.name}</Text>
+                    <Text numberOfLines={1} style={{ color: theme.colors.text }}>
+                      {`${getInstanceType(instance.data.type)} #${instance.data.name}${instance.data.displayName ? ` (${instance.data.displayName})` : ""}`}
+                    </Text>
+                    <Text style={{ color: theme.colors.text }}>{`${instance.data.userCount}/${instance.data.capacity}`}</Text>
+                  </View>
+                </TouchableEx>
+              ) : (
+                <Text style={{ color: theme.colors.text }}>
+                  {t(location.isOffline ? "pages.detail_user.userLocation_offline" : location.isPrivate ? "pages.detail_user.userLocation_private" : location.isTraveling ? "pages.detail_user.userLocation_traveling" : "pages.detail_user.userLocation_unknown")}
+                </Text>
+              )}
+            </DetailItemContainer>
+
             <DetailItemContainer title={t("pages.profile.sectionLabel_bio")}>
               <View style={styles.detailItemContent}>
                 {isPublicProfileError ? (
@@ -262,6 +298,8 @@ const styles = StyleSheet.create({
     flex: 1,
     // borderStyle:"dotted", borderColor:"red",borderWidth:1
   },
+  location: { flexDirection: "row", alignItems: "center", width: "100%" },
+  locationImage: { marginRight: spacing.small, height: spacing.small * 2 + fontSize.medium * 3, aspectRatio: 16 / 9 },
   horizontal: {
     flexDirection: "row",
     alignItems: "center",

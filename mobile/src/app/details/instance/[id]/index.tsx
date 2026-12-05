@@ -25,6 +25,7 @@ import { useSideMenu } from "@/contexts/AppMenuContext";
 import { useFriends } from "@/hooks/vrc/useFriends";
 import { useUser } from "@/hooks/vrc/useUser";
 import { useGroup } from "@/hooks/vrc/useGroup";
+import { useCurrentUser } from "@/hooks/vrc/useCurrentUser";
 
 // Utils
 import {
@@ -36,6 +37,7 @@ import {
 import { extractErrMsg } from "@/lib/utils";
 import {
   getAuthorTags,
+  getCurrentUserLocation,
   getTrustRankColor,
   getPlatform,
   parseLocationString,
@@ -66,6 +68,7 @@ export default function InstanceDetail() {
   const [instance, setInstance] = useState<Instance | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const { data: currentUser, refetch: refetchCurrentUser } = useCurrentUser();
 
   const fetchInstance = useCallback(async () => {
     if (!worldId || !instanceId || !vrc.instancesApi) return;
@@ -91,11 +94,11 @@ export default function InstanceDetail() {
 
     setIsRefreshing(true);
     try {
-      await fetchInstance();
+      await Promise.all([fetchInstance(), refetchCurrentUser()]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchInstance, isRefreshing]);
+  }, [fetchInstance, isRefreshing, refetchCurrentUser]);
 
   // 2. Owner Information (Keep Hooks at top level)
   const ownerId = instance?.ownerId ?? "";
@@ -119,8 +122,11 @@ export default function InstanceDetail() {
   const friendsInInstance = useMemo(() => {
     if (!instance || !allFriends) return [];
     const location = `${instance.worldId}:${instance.instanceId}`;
-    return allFriends.filter((f) => f.location === location);
-  }, [instance, allFriends]);
+    return allFriends.filter((f) => f.location === location && f.id !== currentUser?.id);
+  }, [instance, allFriends, currentUser?.id]);
+  const currentLocation = getCurrentUserLocation(currentUser);
+  const isCurrentUserInInstance = !!instance && !!currentUser &&
+    currentLocation === `${instance.worldId}:${instance.instanceId}`;
 
   const [openJson, setOpenJson] = useState(false);
   const [openInviteConfirmation, setOpenInviteConfirmation] = useState(false);
@@ -179,9 +185,20 @@ export default function InstanceDetail() {
           >
             {/* Friends in Instance */}
             <DetailItemContainer
-              title={t("pages.detail_instance.sectionLabel_usersInInstance")}
+              title={t("pages.detail_instance.sectionLabel_friendsInInstance")}
             >
               <View style={styles.detailItemContent}>
+                {isCurrentUserInInstance && currentUser && (
+                  <TouchableEx
+                    style={styles.user}
+                    onPress={() => routeToUser(currentUser.id)}
+                  >
+                    <UserOrGroupChip
+                      data={currentUser}
+                      textColor={getTrustRankColor(currentUser, true, false)}
+                    />
+                  </TouchableEx>
+                )}
                 {friendsInInstance.map((friend) => (
                   <TouchableEx
                     style={styles.user}
@@ -194,16 +211,21 @@ export default function InstanceDetail() {
                     />
                   </TouchableEx>
                 ))}
-                {instance.userCount > friendsInInstance.length && (
-                  <Text style={[styles.moreUser, { color: theme.colors.text }]}>
-                    {t(
-                      "pages.detail_instance.section_users_more_user_count_other",
-                      {
-                        count: instance.userCount - friendsInInstance.length,
-                      },
-                    )}
-                  </Text>
-                )}
+              </View>
+            </DetailItemContainer>
+
+            <DetailItemContainer title={t("pages.detail_instance.sectionLabel_userCount")}>
+              <View style={styles.detailItemContent}>
+                <Text style={{ color: theme.colors.text }}>
+                  {t("pages.detail_instance.section_user_count", {
+                    count: instance.userCount,
+                    friends: allFriends
+                      ? t("pages.detail_instance.section_friend_count", {
+                          count: friendsInInstance.length,
+                        })
+                      : "—",
+                  })}
+                </Text>
               </View>
             </DetailItemContainer>
 
@@ -326,7 +348,6 @@ const styles = StyleSheet.create({
   },
   cardView: { position: "relative", paddingVertical: spacing.medium },
   user: { width: "100%" },
-  moreUser: { alignSelf: "flex-end", marginRight: spacing.medium },
   detailItemContent: { flex: 1 },
   worldImage: {
     marginRight: spacing.small,

@@ -13,6 +13,7 @@ import { useVRChat } from "@/contexts/VRChatContext";
 import { extractErrMsg } from "@/lib/utils";
 import {
   getFriendRequestStatus,
+  getCurrentUserLocation,
   getInstanceType,
   getUserIconUrl,
   getUserProfilePicUrl,
@@ -44,6 +45,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useSideMenu } from "@/contexts/AppMenuContext";
 import { useFavorites } from "@/hooks/vrc/useFavorites";
 import { useUser } from "@/hooks/vrc/useUser";
+import { useCurrentUser } from "@/hooks/vrc/useCurrentUser";
 import { usePublicProfile } from "@/hooks/vrc/usePublicProfile";
 import CachedImage from "@/components/CachedImage";
 import { toUserPresentation } from "@/lib/vrcapiModels";
@@ -82,6 +84,9 @@ export default function UserDetail() {
 
   const { data: favorites, refetch: refetchFavorites } = useFavorites();
   const { data: user, refetch } = useUser(id);
+  const { data: currentUser, refetch: refetchCurrentUser } = useCurrentUser();
+  const isOwnProfile = !!auth.user?.id && auth.user.id === id;
+  const location = isOwnProfile ? getCurrentUserLocation(currentUser) : user?.location;
   const {
     data: publicProfile,
     isError: isPublicProfileError,
@@ -92,8 +97,8 @@ export default function UserDetail() {
     [user, publicProfile],
   );
   const refreshUser = useCallback(
-    () => Promise.all([refetch(), refetchPublicProfile()]),
-    [refetch, refetchPublicProfile],
+    () => Promise.all([refetch(), refetchPublicProfile(), ...(isOwnProfile ? [refetchCurrentUser()] : [])]),
+    [isOwnProfile, refetch, refetchCurrentUser, refetchPublicProfile],
   );
   const { isRefreshing, onRefresh } = usePullToRefresh(refreshUser);
   const { isSending, requestInvite, sendInvite } = useUserInvite(id);
@@ -131,10 +136,10 @@ export default function UserDetail() {
   );
   const canShowMutuals = !!auth.user?.id && auth.user.id !== id;
 
-  const fetchLocationInfo = useCallback(async () => {
-    if (!user?.location) return;
+  const fetchLocationInfo = useCallback(async (isActive: () => boolean) => {
+    if (!location) return;
     const { isOffline, isPrivate, isTraveling, parsedLocation } =
-      parseLocationString(user?.location);
+      parseLocationString(location);
     if (isOffline) {
       setLocationInfo({
         baseInfo: t("pages.detail_user.userLocation_offline"),
@@ -153,7 +158,7 @@ export default function UserDetail() {
           worldId: parsedLocation.worldId,
           instanceId: parsedLocation.instanceId,
         });
-        if (res.data) {
+        if (res.data && isActive()) {
           setLocationInfo({
             wId: res.data.worldId,
             iId: res.data.instanceId,
@@ -164,6 +169,7 @@ export default function UserDetail() {
           });
         }
       } catch (error) {
+        if (!isActive()) return;
         showToast(
           "error",
           t("features.user.location_load_failed"),
@@ -175,7 +181,7 @@ export default function UserDetail() {
         baseInfo: t("pages.detail_user.userLocation_unknown"),
       });
     }
-  }, [showToast, t, user?.location, vrc.instancesApi]);
+  }, [location, showToast, t, vrc.instancesApi]);
 
   useEffect(() => {
     refetch().catch((e) =>
@@ -188,7 +194,14 @@ export default function UserDetail() {
   }, [refetch, showToast, t]);
 
   useEffect(() => {
-    void fetchLocationInfo();
+    if (isOwnProfile) void refetchCurrentUser();
+  }, [isOwnProfile, refetchCurrentUser]);
+
+  useEffect(() => {
+    let active = true;
+    setLocationInfo(undefined);
+    void fetchLocationInfo(() => active);
+    return () => { active = false; };
   }, [fetchLocationInfo]);
 
   const freReqStatus = user ? getFriendRequestStatus(user) : "null";

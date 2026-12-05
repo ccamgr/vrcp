@@ -8,6 +8,7 @@ import {
   InstanceLike,
   parseInstanceId,
   parseLocationString,
+  UserLike,
 } from "@/lib/vrchat";
 import UserOrGroupChip from "../chip-badge/UserOrGroupChip";
 import { LinearGradient } from "expo-linear-gradient";
@@ -19,6 +20,8 @@ interface Props {
   instance: InstanceLike;
   onPress?: () => void;
   onLongPress?: () => void;
+  currentUser?: UserLike;
+  currentLocation?: string;
   [key: string]: any;
 }
 
@@ -53,6 +56,8 @@ const CardViewInstance = ({
   instance,
   onPress,
   onLongPress,
+  currentUser,
+  currentLocation,
   ...rest
 }: Props) => {
   const theme = useTheme();
@@ -75,8 +80,12 @@ const CardViewInstance = ({
 
   const friends = useMemo(() => {
     const users = instance.users ?? [];
-    return users.filter((user) => user.isFriend) as LimitedUserInstance[];
-  }, [instance.users]);
+    return users.filter((user) => user.isFriend && user.id !== currentUser?.id) as LimitedUserInstance[];
+  }, [instance.users, currentUser?.id]);
+  const isCurrentLocation =
+    !!currentUser && currentLocation === `${instance.worldId}:${instance.instanceId}`;
+  const visibleFriends = friends.slice(0, isCurrentLocation ? 2 : 3);
+  const hiddenFriends = friends.length - visibleFriends.length;
 
   return (
     <BaseCardView
@@ -102,7 +111,14 @@ const CardViewInstance = ({
             style={styles.gradient}
           />
           <View style={styles.friendsContainer}>
-            {friends.slice(0, 3).map((friend) => (
+            {isCurrentLocation && currentUser && (
+              <UserOrGroupChip
+                data={currentUser}
+                size={fontSize.large * 1.2}
+                textSize={fontSize.medium}
+              />
+            )}
+            {visibleFriends.map((friend) => (
               <UserOrGroupChip
                 key={friend.id}
                 data={friend}
@@ -110,10 +126,10 @@ const CardViewInstance = ({
                 textSize={fontSize.medium}
               />
             ))}
-            {friends.length > 3 && (
+            {hiddenFriends > 0 && (
               <Text style={[styles.moreText, { color: theme.colors.text }]}>
                 {t("pages.home.friendLocation.more_friends_count", {
-                  count: friends.length - 3,
+                  count: hiddenFriends,
                 })}
               </Text>
             )}
