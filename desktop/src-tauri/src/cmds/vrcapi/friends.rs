@@ -197,7 +197,7 @@ pub async fn get_friend_instances(
                 .ok()
                 .map(|instance| {
                     (
-                        instance.n_users,
+                        instance.user_count,
                         instance.capacity,
                         instance.region.to_string(),
                     )
