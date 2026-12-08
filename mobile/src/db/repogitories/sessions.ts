@@ -40,7 +40,6 @@ const toStoredSession = (item: StoredSession) => ({
   startTime: item.startTime,
   endTime: item.endTime,
   durationMs: item.durationMs,
-  username: item.username,
   players: item.players,
 });
 
@@ -62,7 +61,6 @@ export const sessionsRepo = {
               worldName: item.worldName,
               endTime: item.endTime,
               durationMs: item.durationMs,
-              username: item.username,
               players: item.players,
             },
           });
@@ -138,7 +136,6 @@ export const sessionsRepo = {
                 startTime: item.startTime,
                 endTime: item.endTime,
                 durationMs: item.durationMs,
-                username: item.username,
                 players: item.players,
               },
             });

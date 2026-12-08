@@ -5,6 +5,7 @@ import m0000 from "./0000_flaky_stranger.sql";
 import m0001 from "./0001_short_charles_xavier.sql";
 import m0002 from "./0002_swift_valeria_richards.sql";
 import m0003 from "./0003_fresh_blue_marvel.sql";
+import m0004 from "./0004_gorgeous_korvac.sql";
 
 export default {
   journal,
@@ -13,5 +14,6 @@ export default {
     m0001,
     m0002,
     m0003,
+    m0004,
   },
 };

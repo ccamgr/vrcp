@@ -13,7 +13,6 @@ export interface WorldSession {
   startTime: number;
   endTime: number;
   durationMs: number;
-  username: string | null;
   players: PlayerInterval[];
 }
 
@@ -22,11 +21,6 @@ export interface WorldSession {
  */
 export function analyzeSessions(logs: LogPayload[], range?: { start: number; end: number }): WorldSession[] {
   const sessions: WorldSession[] = [];
-
-  let me: {
-    userId: string;
-    name: string;
-  } | null = null;
 
   let currentSession: Partial<WorldSession> | null = null;
   // 一時的に保持するワールド名
@@ -65,16 +59,12 @@ export function analyzeSessions(logs: LogPayload[], range?: { start: number; end
       // 合計時間を計算
       const total = intervals.reduce((acc, curr) => acc + (curr.end - curr.start), 0);
       const playerData: PlayerInterval = {
+        userId: id,
         name: intervals[0]?.name || "Unknown",
         intervals,
         totalDurationMs: total
       };
-      if (me && id === me.userId) {
-        currentSession!.startTime = intervals[0].start;  // 自分の最初の入室時間をセッション開始時間にする
-        currentSession!.endTime = intervals[0].end; // 自分の最後の退出時間をセッション終了時間にする
-      } else {
-        players.push(playerData);
-      }
+      players.push(playerData);
     });
 
 
@@ -84,7 +74,6 @@ export function analyzeSessions(logs: LogPayload[], range?: { start: number; end
       startTime: currentSession.startTime,
       endTime: currentSession.endTime,
       durationMs: currentSession.endTime - currentSession.startTime,
-      username: me ? me.name : null,
       players: players.sort((a, b) => b.totalDurationMs - a.totalDurationMs), // 長くいた順
     });
 
@@ -97,16 +86,8 @@ export function analyzeSessions(logs: LogPayload[], range?: { start: number; end
     // @ts-ignore
     const { type, data } = log.event;
 
-    if (type === "Login") {
-      // ログインイベントから自分のユーザーIDを取得する
-      me = {
-        userId: data.user_id,
-        name: data.username,
-      };
-    }
-
     // 1. ワールドに参加 (セッション開始)
-    else if (type === "WorldEnter") {
+    if (type === "WorldEnter") {
       worldName = data.world_name || "Unknown World";
     }
     else if (type === "InstanceJoin") {

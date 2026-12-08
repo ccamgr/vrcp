@@ -87,7 +87,6 @@ export async function syncDesktopLogs(
           startTime: session.startTime,
           endTime: session.endTime,
           durationMs: session.durationMs,
-          username: session.username,
           players: session.players,
         })),
       );

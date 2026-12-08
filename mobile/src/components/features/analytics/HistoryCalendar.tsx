@@ -4,6 +4,8 @@ import { useTheme } from "@react-navigation/native";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import HistoryListView from "./HistoryListView";
+import { useAuth } from "@/contexts/AuthContext";
+import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
 
 type Props = {
   targetDate: string;
@@ -13,6 +15,7 @@ type Props = {
 
 export default function HistoryCalendar({ targetDate, getLocalSessions, syncRevision }: Props) {
   const theme = useTheme();
+  const { user } = useAuth();
   const [initialYear, initialMonth] = targetDate.split("-").map(Number);
   const [month, setMonth] = useState(() => new Date(initialYear, initialMonth - 1, 1));
   const [sessions, setSessions] = useState<WorldSession[]>([]);
@@ -79,7 +82,7 @@ export default function HistoryCalendar({ targetDate, getLocalSessions, syncRevi
               {cell.sessions.map((session, index) => (
                 <TouchableEx key={`${session.location}-${session.startTime}-${index}`} accessibilityRole="button" onPress={() => setSelectedDay(cell.day)} style={[styles.listItem, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
                   <Text numberOfLines={1} style={[styles.listTitle, { color: theme.colors.text }]}>{session.worldName}</Text>
-                  <Text style={[styles.listMeta, { color: theme.colors.text }]}>{new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(session.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {session.players.length} met</Text>
+                  <Text style={[styles.listMeta, { color: theme.colors.text }]}>{new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(session.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {sessionParticipants(session.players, user?.id).others.length} met</Text>
                 </TouchableEx>
               ))}
             </View>

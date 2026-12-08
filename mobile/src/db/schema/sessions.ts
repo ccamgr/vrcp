@@ -19,7 +19,6 @@ export interface StoredSession {
   startTime: number;
   endTime: number;
   durationMs: number;
-  username: string | null;
   players: SessionPlayer[];
 }
 
@@ -31,6 +30,5 @@ export const sessions = sqliteTable("sessions", {
   startTime: integer("start_time").notNull(),
   endTime: integer("end_time").notNull(),
   durationMs: integer("duration_ms").notNull(),
-  username: text("username"),
   players: text("players", { mode: "json" }).$type<SessionPlayer[]>().notNull(),
 });

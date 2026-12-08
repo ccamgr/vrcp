@@ -2,6 +2,8 @@ import { TouchableEx } from "@/components/CustomElements";
 import IconButton from "@/components/view/icon-components/IconButton";
 import { radius, spacing } from "@/configs/styles";
 import { WorldSession } from "@/lib/funcs/analizeSessions";
+import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
+import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -14,6 +16,7 @@ export default function HistoryTimeline({
   targetDate: string;
 }) {
   const theme = useTheme();
+  const { user } = useAuth();
   const [selectedSession, setSelectedSession] = useState<WorldSession | null>(
     null,
   );
@@ -158,10 +161,10 @@ export default function HistoryTimeline({
           <Text
             style={{ color: theme.colors.text, fontSize: 12, marginTop: 4 }}
           >
-            Met Players: {selectedSession.players.length}
+            Met Players: {sessionParticipants(selectedSession.players, user?.id).others.length}
           </Text>
           <ScrollView style={styles.detailPlayerList}>
-            {selectedSession.players.map((p, i) => (
+            {sessionParticipants(selectedSession.players, user?.id).others.map((p, i) => (
               <Text key={i} style={{ color: theme.colors.text, fontSize: 11 }}>
                 ・{p.name}
               </Text>

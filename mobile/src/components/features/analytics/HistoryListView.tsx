@@ -7,6 +7,8 @@ import { useState } from "react";
 import { TouchableEx, ButtonEx } from "@/components/CustomElements";
 import { useSelfInvite } from "@/hooks/useSelfInvite";
 import IconSymbol from "@/components/view/icon-components/IconView";
+import { useAuth } from "@/contexts/AuthContext";
+import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
 
 export default function HistoryListView({
   sessions,
@@ -58,6 +60,8 @@ function SessionCard({
   theme: any;
   onLongPressWorld: () => void;
 }) {
+  const { user } = useAuth();
+  const { self, others } = sessionParticipants(session.players, user?.id);
   const formatTime = (ts: number) =>
     new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const durationMin = Math.floor(session.durationMs / 1000 / 60);
@@ -115,41 +119,29 @@ function SessionCard({
           </View>
         </View>
         <Text style={[styles.cardMetaText, { marginLeft: 8 }]}>
-          {session.players.length} met
+          {others.length} met
         </Text>
       </View>
 
       {/* Timeline Area */}
       <View style={styles.cardBody}>
-        {/* Self Bar */}
-        <View style={styles.playerRow}>
-          <View style={styles.playerInfoRow}>
-            <Text style={[styles.playerName, { color: theme.colors.primary }]}>
-              {session.username || "You"}
-            </Text>
-            <Text style={styles.playerDuration}>{durationMin} min</Text>
-          </View>
-          <View style={styles.timelineTrack}>
-            <View
-              style={[
-                styles.timelineFill,
-                {
-                  width: "100%",
-                  backgroundColor: theme.colors.primary,
-                  opacity: 0.5,
-                },
-              ]}
-            />
-          </View>
-        </View>
+        {self && (
+          <PlayerTimelineRow
+            player={self}
+            sessionStart={session.startTime}
+            sessionDuration={session.durationMs}
+            theme={theme}
+            isSelf
+          />
+        )}
 
         {/* Other Players */}
-        {session.players.length > 0 ? (
-          <View style={styles.othersContainer}>
+        {others.length > 0 ? (
+          <View style={self ? styles.othersContainer : undefined}>
             <Text style={styles.othersLabel}>Met Players</Text>
-            {session.players.map((player) => (
+            {others.map((player, index) => (
               <PlayerTimelineRow
-                key={player.name}
+                key={player.userId || `${player.name}-${index}`}
                 player={player}
                 sessionStart={session.startTime}
                 sessionDuration={session.durationMs}
@@ -170,11 +162,13 @@ function PlayerTimelineRow({
   sessionStart,
   sessionDuration,
   theme,
+  isSelf = false,
 }: {
   player: PlayerInterval;
   sessionStart: number;
   sessionDuration: number;
   theme: any;
+  isSelf?: boolean;
 }) {
   const pDurationMin = Math.floor(player.totalDurationMs / 1000 / 60);
 
@@ -182,7 +176,7 @@ function PlayerTimelineRow({
     <View style={styles.playerRow}>
       <View style={styles.playerInfoRow}>
         <Text
-          style={[styles.playerName, { color: theme.colors.text }]}
+          style={[styles.playerName, { color: isSelf ? theme.colors.primary : theme.colors.text }]}
           numberOfLines={1}
         >
           {player.name}
@@ -194,15 +188,15 @@ function PlayerTimelineRow({
 
       <View style={styles.timelineTrack}>
         {player.intervals.map((interval: any, i: number) => {
-          const startPercent = Math.max(
-            0,
-            ((interval.start - sessionStart) / sessionDuration) * 100,
-          );
-          const endPercent = Math.min(
+          const startPercent = Math.min(
             100,
-            ((interval.end - sessionStart) / sessionDuration) * 100,
+            Math.max(0, ((interval.start - sessionStart) / Math.max(1, sessionDuration)) * 100),
           );
-          const widthPercent = endPercent - startPercent;
+          const endPercent = Math.max(
+            0,
+            Math.min(100, ((interval.end - sessionStart) / Math.max(1, sessionDuration)) * 100),
+          );
+          const widthPercent = Math.max(0, endPercent - startPercent);
 
           return (
             <View
@@ -212,7 +206,7 @@ function PlayerTimelineRow({
                 {
                   left: `${startPercent}%`,
                   width: `${widthPercent}%`,
-                  backgroundColor: "#22c55e", // green-500
+                  backgroundColor: isSelf ? theme.colors.primary : "#22c55e",
                   opacity: 0.7,
                   position: "absolute",
                 },
