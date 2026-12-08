@@ -15,7 +15,13 @@
     "expandSession": "Sitzungsdetails für {{world}} ausklappen",
     "collapseSession": "Sitzungsdetails für {{world}} einklappen",
     "localRankingNotice": "Basiert auf synchronisierten Aufzeichnungen; fehlende Zeiträume sind nicht enthalten.",
-    "lastSynced": "Letzte Synchronisierung: {{date}}"
+    "lastSynced": "Letzte Synchronisierung: {{date}}",
+    "analyticsPeriod": "Letzter Monat",
+    "totalTime": "Erfasste Zeit",
+    "visitCount": "Besuche",
+    "worldCount": "Welten",
+    "peopleRanking": "Personen · gemeinsame Zeit",
+    "worldRanking": "Welten · Aufenthaltsdauer"
   },
   "common": {
     "dateFormats": {
@@ -84,6 +90,7 @@
     "others": {
       "label": "Sonstiges",
       "tabLabel_feeds": "Feeds",
+      "tabLabel_history": "Verlauf",
       "tabLabel_analytics": "Analytik",
       "tabLabel_events": "Events",
       "tabLabel_notifications": "Benachrichtigungen"

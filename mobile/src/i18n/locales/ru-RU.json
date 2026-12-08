@@ -15,7 +15,13 @@
     "expandSession": "Развернуть сведения о сеансе в {{world}}",
     "collapseSession": "Свернуть сведения о сеансе в {{world}}",
     "localRankingNotice": "На основе синхронизированной истории; отсутствующие периоды не учитываются.",
-    "lastSynced": "Последняя синхронизация: {{date}}"
+    "lastSynced": "Последняя синхронизация: {{date}}",
+    "analyticsPeriod": "Последний месяц",
+    "totalTime": "Общее время",
+    "visitCount": "Посещения",
+    "worldCount": "Миры",
+    "peopleRanking": "Люди · время вместе",
+    "worldRanking": "Миры · время пребывания"
   },
   "common": {
     "dateFormats": {
@@ -84,6 +90,7 @@
     "others": {
       "label": "Другое",
       "tabLabel_feeds": "Лента",
+      "tabLabel_history": "История",
       "tabLabel_analytics": "Аналитика",
       "tabLabel_events": "События",
       "tabLabel_notifications": "Уведомления"

@@ -15,7 +15,13 @@
     "expandSession": "{{world}} 세션 펼치기",
     "collapseSession": "{{world}} 세션 접기",
     "localRankingNotice": "동기화된 기록을 기준으로 집계합니다. 동기화되지 않은 기간은 포함되지 않습니다.",
-    "lastSynced": "마지막 동기화: {{date}}"
+    "lastSynced": "마지막 동기화: {{date}}",
+    "analyticsPeriod": "최근 1개월",
+    "totalTime": "총 체류 시간",
+    "visitCount": "방문 횟수",
+    "worldCount": "방문한 월드",
+    "peopleRanking": "함께한 사람",
+    "worldRanking": "체류 시간이 긴 월드"
   },
   "common": {
     "dateFormats": {
@@ -84,6 +90,7 @@
     "others": {
       "label": "기타",
       "tabLabel_feeds": "피드",
+      "tabLabel_history": "기록",
       "tabLabel_analytics": "분석",
       "tabLabel_events": "이벤트",
       "tabLabel_notifications": "알림"

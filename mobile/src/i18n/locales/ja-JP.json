@@ -15,7 +15,13 @@
     "expandSession": "{{world}}のセッションを展開",
     "collapseSession": "{{world}}のセッションを折りたたむ",
     "localRankingNotice": "同期済みの履歴を集計しています。未同期の期間は含まれません。",
-    "lastSynced": "最終同期：{{date}}"
+    "lastSynced": "最終同期：{{date}}",
+    "analyticsPeriod": "直近1か月",
+    "totalTime": "総滞在時間",
+    "visitCount": "訪問回数",
+    "worldCount": "訪れたワールド",
+    "peopleRanking": "一緒に過ごした人",
+    "worldRanking": "滞在時間の長いワールド"
   },
   "common": {
     "dateFormats": {
@@ -86,6 +92,7 @@
       "tabLabel_feeds": "フィード",
       "tabLabel_events": "イベント",
       "tabLabel_notifications": "通知",
+      "tabLabel_history": "履歴",
       "tabLabel_analytics": "分析"
     },
     "settings": {

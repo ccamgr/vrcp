@@ -15,7 +15,13 @@
     "expandSession": "展开 {{world}} 的会话详情",
     "collapseSession": "折叠 {{world}} 的会话详情",
     "localRankingNotice": "根据已同步的记录统计，未同步的时段不计入。",
-    "lastSynced": "上次同步：{{date}}"
+    "lastSynced": "上次同步：{{date}}",
+    "analyticsPeriod": "最近一个月",
+    "totalTime": "总停留时间",
+    "visitCount": "访问次数",
+    "worldCount": "访问的世界",
+    "peopleRanking": "一起相处的人",
+    "worldRanking": "停留时间最长的世界"
   },
   "common": {
     "dateFormats": {
@@ -86,6 +92,7 @@
       "tabLabel_feeds": "动态",
       "tabLabel_events": "活动",
       "tabLabel_notifications": "通知",
+      "tabLabel_history": "历史",
       "tabLabel_analytics": "分析"
     },
     "settings": {

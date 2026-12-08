@@ -2,11 +2,11 @@ import GenericScreen from "@/components/layout/GenericScreen";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { useTheme } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import { MenuItem } from "@/components/layout/type";
 import Feeds from "../others/feeds";
 import EventCalendar from "../others/calendar";
 import Notifications from "../others/notifications";
 import Analytics from "../others/analytics";
+import History from "../others/history";
 
 export default function Others() {
   const theme = useTheme();
@@ -17,8 +17,11 @@ export default function Others() {
     <GenericScreen>
       <MaterialTab.Navigator
         screenOptions={{
+          lazy: true,
           tabBarStyle: { backgroundColor: theme.colors.background },
           tabBarIndicatorStyle: { backgroundColor: theme.colors.primary },
+          tabBarScrollEnabled: true,
+          tabBarItemStyle: { width: "auto", minWidth: 80 },
         }}
       >
         <MaterialTab.Screen
@@ -35,6 +38,11 @@ export default function Others() {
           name="feeds"
           options={{ tabBarLabel: t("pages.others.tabLabel_feeds") }}
           component={Feeds} //
+        />
+        <MaterialTab.Screen
+          name="history"
+          options={{ tabBarLabel: t("pages.others.tabLabel_history") }}
+          component={History}
         />
         <MaterialTab.Screen
           name="analytics"

@@ -38,6 +38,10 @@ export default function ModalLayout() {
 
       {/* Other > tabs */}
       <Stack.Screen
+        name="history"
+        options={{ title: t("pages.others.tabLabel_history"), headerRight: undefined }}
+      />
+      <Stack.Screen
         name="analytics"
         options={{ title: t("pages.analytics.label"), headerRight: undefined }} // no menu button
       />

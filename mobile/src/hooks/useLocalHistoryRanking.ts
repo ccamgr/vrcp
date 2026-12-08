@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { sessionsRepo } from "@/db/repogitories/sessions";
 import { monthAgo } from "@/hooks/useHistoryStatistics";
 import { rankSessionParticipants } from "@/lib/funcs/rankSessionParticipants";
+import { rankSessionWorlds } from "@/lib/funcs/rankSessionWorlds";
 
 export function useLocalHistoryRanking(enabled: boolean, revision: number) {
   const { user } = useAuth();
@@ -21,6 +22,7 @@ export function useLocalHistoryRanking(enabled: boolean, revision: number) {
       ]);
       return {
         ranking: rankSessionParticipants(sessions, user.id, start, end),
+        worlds: rankSessionWorlds(sessions, start, end),
         lastSyncTime: snapshot.lastSyncTime,
       };
     },

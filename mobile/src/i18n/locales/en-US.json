@@ -15,7 +15,13 @@
     "expandSession": "Expand session details for {{world}}",
     "collapseSession": "Collapse session details for {{world}}",
     "localRankingNotice": "Based on synced history; missing periods are not included.",
-    "lastSynced": "Last sync: {{date}}"
+    "lastSynced": "Last sync: {{date}}",
+    "analyticsPeriod": "Last month",
+    "totalTime": "Recorded time",
+    "visitCount": "Visits",
+    "worldCount": "Worlds",
+    "peopleRanking": "People · time together",
+    "worldRanking": "Worlds · time spent"
   },
   "common": {
     "dateFormats": {
@@ -84,6 +90,7 @@
     "others": {
       "label": "Others",
       "tabLabel_feeds": "Feeds",
+      "tabLabel_history": "History",
       "tabLabel_analytics": "Analytics",
       "tabLabel_events": "Events",
       "tabLabel_notifications": "Notifications"
