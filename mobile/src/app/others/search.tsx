@@ -1,3 +1,4 @@
+import EqualWidthTopTabBar from "@/components/layout/EqualWidthTopTabBar";
 import GenericScreen from "@/components/layout/GenericScreen";
 import CardViewGroup from "@/components/view/item-CardView/CardViewGroup";
 import CardViewUser from "@/components/view/item-CardView/CardViewUser";
@@ -248,6 +249,7 @@ export default function Search() {
       </View>
       <View style={styles.tabsContainer}>
         <MaterialTab.Navigator
+          tabBar={(props) => <EqualWidthTopTabBar {...props} />}
           screenOptions={{
             tabBarStyle: { backgroundColor: theme.colors.background },
             tabBarIndicatorStyle: { backgroundColor: theme.colors.primary },

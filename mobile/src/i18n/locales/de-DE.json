@@ -21,7 +21,7 @@
     "period_month": "1 Monat",
     "period_year": "1 Jahr",
     "period_all": "Gesamt",
-    "analyticsPeriod": "Letzter Monat",
+    "statsPeriod": "Letzter Monat",
     "totalTime": "Erfasste Zeit",
     "visitCount": "Besuche",
     "worldCount": "Welten",
@@ -96,9 +96,9 @@
       "label": "Sonstiges",
       "tabLabel_feeds": "Feeds",
       "tabLabel_history": "Verlauf",
-      "tabLabel_analytics": "Analytik",
+      "tabLabel_stats": "Statistik",
       "tabLabel_events": "Events",
-      "tabLabel_notifications": "Benachrichtigungen"
+      "tabLabel_notifications": "Hinweise"
     },
     "settings": {
       "label": "Einstellungen",
@@ -320,9 +320,9 @@
       "no_groups_found": "Keine Gruppen für '{{search}}' gefunden.",
       "no_users_found": "Keine Benutzer für '{{search}}' gefunden."
     },
-    "analytics": {
-      "label": "Analytik",
-      "no_analytics": "Keine Analysedaten verfügbar."
+    "stats": {
+      "label": "Statistik",
+      "no_stats": "Keine Statistikdaten verfügbar."
     },
     "favorites": {
       "label": "Favoriten",

@@ -1,3 +1,4 @@
+import EqualWidthTopTabBar from "@/components/layout/EqualWidthTopTabBar";
 import GenericScreen from "@/components/layout/GenericScreen";
 import ListViewUser from "@/components/view/item-ListView/ListViewUser";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
@@ -47,6 +48,7 @@ export default function Friends() {
   return (
     <GenericScreen>
       <MaterialTab.Navigator
+        tabBar={(props) => <EqualWidthTopTabBar {...props} />}
         screenOptions={{
           tabBarStyle: { backgroundColor: theme.colors.background },
           tabBarIndicatorStyle: { backgroundColor: theme.colors.primary },

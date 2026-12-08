@@ -21,7 +21,7 @@
     "period_month": "1個月",
     "period_year": "1年",
     "period_all": "全部時間",
-    "analyticsPeriod": "最近一個月",
+    "statsPeriod": "最近一個月",
     "totalTime": "總停留時間",
     "visitCount": "造訪次數",
     "worldCount": "造訪的世界",
@@ -98,7 +98,7 @@
       "tabLabel_events": "活動",
       "tabLabel_notifications": "通知",
       "tabLabel_history": "歷史",
-      "tabLabel_analytics": "分析"
+      "tabLabel_stats": "統計"
     },
     "settings": {
       "label": "設定",
@@ -394,9 +394,9 @@
       "label": "我的世界",
       "no_worlds": "您尚未上傳任何世界．"
     },
-    "analytics": {
-      "label": "分析",
-      "no_analytics": "沒有可用的分析資料．"
+    "stats": {
+      "label": "統計",
+      "no_stats": "沒有可用的統計資料。"
     },
     "setting_desktopapp": {
       "label": "桌面應用程式"

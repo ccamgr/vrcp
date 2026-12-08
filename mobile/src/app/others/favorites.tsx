@@ -1,3 +1,4 @@
+import EqualWidthTopTabBar from "@/components/layout/EqualWidthTopTabBar";
 import GenericScreen from "@/components/layout/GenericScreen";
 import CardViewAvatar from "@/components/view/item-CardView/CardViewAvatar";
 import CardViewUser from "@/components/view/item-CardView/CardViewUser";
@@ -317,6 +318,7 @@ export default function Favorites() {
     <GenericScreen>
       {isLoadingFavoriteGroups && <LoadingIndicator absolute />}
       <MaterialTab.Navigator
+        tabBar={(props) => <EqualWidthTopTabBar {...props} />}
         screenOptions={{
           tabBarStyle: { backgroundColor: theme.colors.background },
           tabBarIndicatorStyle: { backgroundColor: theme.colors.primary },

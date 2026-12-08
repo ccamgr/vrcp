@@ -18,7 +18,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 const SYNC_INTERVAL = 5 * 60 * 1000;
 const PERIODS: HistoryAnalyticsPeriod[] = ["week", "month", "year", "all"];
 
-export default function Analytics() {
+export default function Stats() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const isFocused = useIsFocused();
@@ -55,7 +55,7 @@ export default function Analytics() {
     <GenericScreen>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: theme.colors.text }]}>
-          {t("pages.analytics.label")}
+          {t("pages.stats.label")}
         </Text>
         <View style={styles.periods} accessibilityRole="radiogroup" accessibilityLabel={t("historyRecords.periodLabel")}>
           {PERIODS.map((option) => (
@@ -83,7 +83,7 @@ export default function Analytics() {
             {statistics.isFetching
               ? t("historyRecords.loading")
               : t("common.message.failed_to_fetch", {
-                  item: t("pages.analytics.label"),
+                  item: t("pages.stats.label"),
                 })}
           </Text>
         ) : (

@@ -21,7 +21,7 @@
     "period_month": "1 месяц",
     "period_year": "1 год",
     "period_all": "Всё время",
-    "analyticsPeriod": "Последний месяц",
+    "statsPeriod": "Последний месяц",
     "totalTime": "Общее время",
     "visitCount": "Посещения",
     "worldCount": "Миры",
@@ -96,9 +96,9 @@
       "label": "Другое",
       "tabLabel_feeds": "Лента",
       "tabLabel_history": "История",
-      "tabLabel_analytics": "Аналитика",
+      "tabLabel_stats": "Статистика",
       "tabLabel_events": "События",
-      "tabLabel_notifications": "Уведомления"
+      "tabLabel_notifications": "Оповещения"
     },
     "settings": {
       "label": "Настройки",
@@ -324,9 +324,9 @@
       "no_groups_found": "Группы по запросу '{{search}}' не найдены.",
       "no_users_found": "Пользователи по запросу '{{search}}' не найдены."
     },
-    "analytics": {
-      "label": "Аналитика",
-      "no_analytics": "Данные аналитики недоступны."
+    "stats": {
+      "label": "Статистика",
+      "no_stats": "Статистические данные недоступны."
     },
     "favorites": {
       "label": "Избранное",
