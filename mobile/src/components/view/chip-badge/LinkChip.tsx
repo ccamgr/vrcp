@@ -14,6 +14,9 @@ const LinkChip = ({ url, text }: Props) => {
     <IconButton
       name="link"
       size={fontSize.large}
+      accessibilityRole="link"
+      accessibilityLabel={text || url}
+      style={{ maxWidth: "100%" }}
       onPress={async () => {
         if (!url) return;
         try {
@@ -26,8 +29,12 @@ const LinkChip = ({ url, text }: Props) => {
       }}
     >
       <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
         style={{
           paddingLeft: spacing.small,
+          flexShrink: 1,
+          minWidth: 0,
           color: theme.colors.text,
           textDecorationLine: "underline",
         }}
