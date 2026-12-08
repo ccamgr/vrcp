@@ -5,6 +5,7 @@ import { useLocalHistoryRanking } from "@/hooks/useLocalHistoryRanking";
 import { useLogManager } from "@/hooks/useLogManager";
 import { historyDuration } from "@/hooks/useHistoryStatistics";
 import { routeToUser, routeToWorld } from "@/lib/route";
+import type { HistoryAnalyticsPeriod } from "@/lib/funcs/historyAnalyticsRange";
 import {
   useFocusEffect,
   useIsFocused,
@@ -15,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 const SYNC_INTERVAL = 5 * 60 * 1000;
+const PERIODS: HistoryAnalyticsPeriod[] = ["week", "month", "year", "all"];
 
 export default function Analytics() {
   const theme = useTheme();
@@ -22,7 +24,8 @@ export default function Analytics() {
   const isFocused = useIsFocused();
   const { getLastSync, syncLogs } = useLogManager();
   const [revision, setRevision] = useState(0);
-  const statistics = useLocalHistoryRanking(isFocused, revision);
+  const [period, setPeriod] = useState<HistoryAnalyticsPeriod>("month");
+  const statistics = useLocalHistoryRanking(isFocused, revision, period);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,9 +57,17 @@ export default function Analytics() {
         <Text style={[styles.title, { color: theme.colors.text }]}>
           {t("pages.analytics.label")}
         </Text>
-        <Text style={[styles.period, { color: theme.colors.text }]}>
-          {t("historyRecords.analyticsPeriod")}
-        </Text>
+        <View style={styles.periods} accessibilityRole="radiogroup" accessibilityLabel={t("historyRecords.periodLabel")}>
+          {PERIODS.map((option) => (
+            <TouchableEx key={option} accessibilityRole="radio" accessibilityState={{ checked: period === option }}
+              onPress={() => setPeriod(option)}
+              style={[styles.periodButton, { backgroundColor: period === option ? theme.colors.primary : theme.colors.card, borderColor: theme.colors.border }]}>
+              <Text style={{ color: period === option ? theme.colors.background : theme.colors.text }}>
+                {t(`historyRecords.period_${option}`)}
+              </Text>
+            </TouchableEx>
+          ))}
+        </View>
         <Text style={[styles.note, { color: theme.colors.text }]}>
           {t("historyRecords.localRankingNotice")}
         </Text>
@@ -209,7 +220,8 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   title: { fontSize: 22, fontWeight: "bold" },
-  period: { fontSize: 14, fontWeight: "600" },
+  periods: { flexDirection: "row", flexWrap: "wrap", gap: spacing.small },
+  periodButton: { minHeight: 44, minWidth: 64, paddingHorizontal: spacing.medium, justifyContent: "center", alignItems: "center", borderRadius: radius.small, borderWidth: StyleSheet.hairlineWidth },
   note: { fontSize: 12, opacity: 0.7 },
   summary: {
     flexDirection: "row",
