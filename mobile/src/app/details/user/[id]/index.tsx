@@ -54,6 +54,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useUserInvite } from "@/hooks/useUserInvite";
 import { useSelfInvite } from "@/hooks/useSelfInvite";
 import GenericDialog from "@/components/layout/GenericDialog";
+import HistoryRecord from "@/components/features/HistoryRecord";
 
 export default function UserDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -458,6 +459,7 @@ export default function UserDetail() {
                 </Text>
               </View>
             </DetailItemContainer>
+            {!isOwnProfile && <HistoryRecord userId={id} />}
           </ScrollView>
         </View>
       ) : (

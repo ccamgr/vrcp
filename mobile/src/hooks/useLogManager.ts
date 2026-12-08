@@ -8,9 +8,11 @@ import {
 import { sessionsRepo } from "@/db/repogitories";
 import { StoredSession } from "@/db/schema/sessions";
 import * as Network from "expo-network";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const useLogManager = () => {
   const { settings } = useSetting();
+  const { user } = useAuth();
 
   // Sync state
   const [isSyncing, setIsSyncing] = useState(false);
@@ -81,13 +83,14 @@ export const useLogManager = () => {
   const getLocalSessions = useCallback(
     async (startMs: number, endMs: number): Promise<StoredSession[]> => {
       try {
-        return await sessionsRepo.getByRange(startMs, endMs);
+        const sessions = await sessionsRepo.getByRange(startMs, endMs);
+        return sessions.map((session) => ({ ...session, players: session.players.filter((player) => !user?.id || player.userId !== user.id) }));
       } catch (error) {
         console.error("Failed to fetch local sessions by range", error);
         return [];
       }
     },
-    [],
+    [user?.id],
   );
 
   const getLastSync = useCallback(async (): Promise<number | null> => {

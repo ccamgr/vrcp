@@ -10,7 +10,6 @@ pub struct Model {
     pub end_time: Option<i64>,
     pub last_event_time: i64,
     pub is_graceful: Option<bool>,
-    pub user_id: Option<String>,
     pub username: Option<String>,
     pub pending_world_name: Option<String>,
 }

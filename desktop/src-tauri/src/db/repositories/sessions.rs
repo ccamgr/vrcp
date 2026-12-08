@@ -309,23 +309,18 @@ impl SessionsRepository {
             let app = apps
                 .get(&session.app_session_id)
                 .ok_or_else(|| DbErr::Custom("Missing parent app session".to_string()))?;
-            let mut start_time = session.start_time;
-            let mut end_time = session
+            let start_time = session.start_time;
+            let end_time = session
                 .end_time
                 .unwrap_or(session.last_event_time)
                 .max(start_time);
             let mut players: HashMap<String, PlayerAccumulator> = HashMap::new();
-            let mut self_intervals = Vec::new();
 
             for user in users_by_instance.remove(&session.id).unwrap_or_default() {
                 let interval = Interval {
                     start: user.join_time,
                     end: user.leave_time.unwrap_or(end_time).max(user.join_time),
                 };
-                if app.user_id.as_deref() == Some(user.user_id.as_str()) {
-                    self_intervals.push(interval);
-                    continue;
-                }
                 let entry = players
                     .entry(user.user_id)
                     .or_insert_with(|| PlayerAccumulator {
@@ -334,13 +329,6 @@ impl SessionsRepository {
                     });
                 entry.name = user.display_name;
                 entry.intervals.push(interval);
-            }
-
-            if let Some(first) = self_intervals.first() {
-                start_time = first.start;
-            }
-            if let Some(last) = self_intervals.last() {
-                end_time = last.end.max(start_time);
             }
 
             let mut player_payloads = players
@@ -363,8 +351,7 @@ impl SessionsRepository {
                     })
                 })
                 .collect::<Vec<_>>();
-            player_payloads
-                .sort_by(|left, right| right.total_duration_ms.cmp(&left.total_duration_ms));
+            player_payloads.sort_by_key(|player| std::cmp::Reverse(player.total_duration_ms));
 
             payloads.push(SessionPayload {
                 source_id: session.id,
@@ -439,7 +426,6 @@ async fn project_event<C: ConnectionTrait>(db: &C, payload: &LogPayload) -> Resu
                 end_time: Set(None),
                 last_event_time: Set(payload.timestamp),
                 is_graceful: Set(None),
-                user_id: Set(None),
                 username: Set(None),
                 pending_world_name: Set(None),
                 ..Default::default()
@@ -457,10 +443,9 @@ async fn project_event<C: ConnectionTrait>(db: &C, payload: &LogPayload) -> Resu
                 close_app(db, app, payload.timestamp, false).await?;
             }
         }
-        VrcLogEvent::Login { username, user_id } => {
+        VrcLogEvent::Login { username, .. } => {
             if let Some(app) = touch_active_app(db, payload.timestamp).await? {
                 let mut active: app_sessions::ActiveModel = app.into();
-                active.user_id = Set(Some(user_id.clone()));
                 active.username = Set(Some(username.clone()));
                 active.update(db).await?;
                 touch_active_instance(db, payload.timestamp).await?;
@@ -730,6 +715,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn statistics_reads_multiple_pages_without_changing_generation() {
+        use sea_orm::ConnectionTrait;
+        let path = temporary_database_path("statistics-pages");
+        let db = DB::new(path.clone()).await.unwrap();
+        db.backfill_sessions().await.unwrap();
+        db.connection.execute_unprepared("INSERT INTO app_sessions(id,start_time,end_time,last_event_time,is_graceful) VALUES(1,0,10000,10000,1)").await.unwrap();
+        for id in 1..=501 {
+            db.connection.execute_unprepared(&format!("INSERT INTO instance_sessions(id,app_session_id,world_name,instance_id,start_time,end_time,last_event_time,is_graceful) VALUES({id},1,'World','wrld_test:1',{},{},{},1)", id * 10, id * 10 + 5, id * 10 + 5)).await.unwrap();
+        }
+        let generation = db.sessions().sync_generation().await.unwrap();
+        let stats = db.statistics("usr_me", 0, 10000).await.unwrap();
+        assert_eq!(stats.worlds[0].visits, 501);
+        assert_eq!(stats.worlds[0].duration_ms, 2505);
+        assert_eq!(db.sessions().sync_generation().await.unwrap(), generation);
+        drop(db);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[tokio::test]
     async fn retrying_a_saved_log_resumes_an_incomplete_projection() {
         let path = temporary_database_path("retry-projection");
         let db = DB::new(path).await.expect("database opens");
@@ -824,10 +828,14 @@ mod tests {
         assert_eq!(sessions[0].start_time, 130);
         assert_eq!(sessions[0].end_time, 160);
         assert_eq!(sessions[0].username.as_deref(), Some("Me"));
-        assert_eq!(sessions[0].players.len(), 1);
-        assert_eq!(sessions[0].players[0].user_id, "usr_friend");
-        assert_eq!(sessions[0].players[0].name, "Friend");
-        assert_eq!(sessions[0].players[0].total_duration_ms, 10);
+        assert_eq!(sessions[0].players.len(), 2);
+        let friend = sessions[0]
+            .players
+            .iter()
+            .find(|p| p.user_id == "usr_friend")
+            .unwrap();
+        assert_eq!(friend.name, "Friend");
+        assert_eq!(friend.total_duration_ms, 10);
 
         let app = app_sessions::Entity::find()
             .one(&db.connection)

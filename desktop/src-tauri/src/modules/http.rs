@@ -88,6 +88,101 @@ struct SessionParams {
     limit: Option<u64>,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StatisticsParams {
+    self_id: String,
+    start: i64,
+    end: i64,
+}
+
+async fn handle_get_statistics(
+    State(db): State<DB>,
+    Query(params): Query<StatisticsParams>,
+) -> Result<Json<super::statistics::Statistics>, StatusCode> {
+    if params.self_id.is_empty() || params.start > params.end {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    db.statistics(&params.self_id, params.start, params.end)
+        .await
+        .map(Json)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+}
+
+#[cfg(test)]
+mod statistics_tests {
+    use super::*;
+    use crate::modules::watcher::{LogPayload, VrcLogEvent};
+
+    #[tokio::test]
+    async fn statistics_endpoint_uses_current_identity_and_validates_range() {
+        let path = std::env::temp_dir().join(format!(
+            "vrcp-statistics-http-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let db = DB::new(path.clone()).await.unwrap();
+        db.backfill_sessions().await.unwrap();
+        let events = [
+            VrcLogEvent::AppStart,
+            VrcLogEvent::WorldEnter {
+                world_name: "World".into(),
+            },
+            VrcLogEvent::InstanceJoin {
+                world_id: "wrld_test".into(),
+                instance_id: "wrld_test:1".into(),
+            },
+            VrcLogEvent::PlayerJoin {
+                player_name: "Me".into(),
+                user_id: "usr_me".into(),
+            },
+            VrcLogEvent::PlayerJoin {
+                player_name: "Friend".into(),
+                user_id: "usr_friend".into(),
+            },
+            VrcLogEvent::AppStop,
+        ];
+        for (index, event) in events.into_iter().enumerate() {
+            db.record_log(&LogPayload {
+                event,
+                timestamp: 100 + index as i64 * 10,
+                hash: index as i64 + 1,
+            })
+            .await
+            .unwrap();
+        }
+        let result = handle_get_statistics(
+            State(db.clone()),
+            Query(StatisticsParams {
+                self_id: "usr_me".into(),
+                start: 0,
+                end: 200,
+            }),
+        )
+        .await
+        .unwrap()
+        .0;
+        assert_eq!(result.users.len(), 1);
+        assert_eq!(result.users[0].user_id, "usr_friend");
+        assert_eq!(result.worlds[0].duration_ms, 30);
+        assert!(handle_get_statistics(
+            State(db.clone()),
+            Query(StatisticsParams {
+                self_id: "usr_me".into(),
+                start: 2,
+                end: 1
+            })
+        )
+        .await
+        .is_err());
+        drop(db);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+}
+
 #[derive(Serialize)]
 struct SessionPage {
     #[serde(rename = "schemaVersion")]
@@ -218,6 +313,7 @@ async fn spawn_server(db: DB, port: u16) -> Result<JoinHandle<()>, String> {
     let app = Router::new()
         .route("/logs", get(handle_get_logs))
         .route("/sessions", get(handle_get_sessions))
+        .route("/statistics", get(handle_get_statistics))
         .with_state(db)
         .layer(cors);
 

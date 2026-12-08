@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { commands, type SessionPayload } from "../../bindings";
 import { IconButton } from "../ui/Button";
 import HistoryListView from "./HistoryListView";
+import { useAuth } from "../../context/AuthContext";
 
 type Day = { date: Date; sessions: SessionPayload[] };
 
@@ -12,6 +13,7 @@ function formatDuration(milliseconds: number) {
 }
 
 export default function HistoryCalendar({ targetDate }: { targetDate: string }) {
+  const { user } = useAuth();
   const [year, month] = targetDate.split("-").map(Number);
   const [monthStart, setMonthStart] = useState(() => new Date(year, month - 1, 1));
   const [sessions, setSessions] = useState<SessionPayload[]>([]);
@@ -34,14 +36,14 @@ export default function HistoryCalendar({ targetDate }: { targetDate: string }) 
     commands.getSessions(start, end - 1).then((result) => {
       if (cancelled) return;
       if (result.status === "error") setError(result.error);
-      else setSessions(result.data);
+      else setSessions(result.data.map((session) => ({ ...session, players: session.players.filter((player) => !user?.id || player.userId !== user.id) })));
     }).catch((cause) => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [monthStart]);
+  }, [monthStart, user?.id]);
 
   const days = useMemo(() => {
     const y = monthStart.getFullYear();

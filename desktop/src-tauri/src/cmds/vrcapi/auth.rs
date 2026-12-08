@@ -14,6 +14,7 @@ use crate::Ctx;
 
 #[derive(Clone, Serialize, Deserialize, Debug, Type)]
 pub struct AuthUser {
+    id: String,
     #[serde(rename = "displayName")]
     display_name: String,
     #[serde(rename = "iconUrl")]
@@ -32,6 +33,7 @@ pub struct LoginResponse {
 fn authenticated_response(user: vrchatapi::models::CurrentUser) -> LoginResponse {
     LoginResponse {
         user: Some(AuthUser {
+            id: user.id,
             display_name: user.display_name,
             icon_url: user.icon_url,
         }),

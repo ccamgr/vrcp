@@ -11,7 +11,9 @@ import { WorldSession } from "@/lib/funcs/analizeSessions";
 import { useFocusEffect, useTheme } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { historyDuration, useHistoryStatistics } from "@/hooks/useHistoryStatistics";
+import { routeToUser } from "@/lib/route";
 
 const SYNC_INTERVAL = 5 * 60 * 1000;
 
@@ -25,7 +27,8 @@ export default function Analytics() {
   );
   const [sessions, setSessions] = useState<WorldSession[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar">("list");
+  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar" | "ranking">("list");
+  const statistics = useHistoryStatistics();
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
   const [syncRevision, setSyncRevision] = useState(0);
 
@@ -184,11 +187,14 @@ export default function Analytics() {
               >
                 <Text style={[styles.modeBtnText, viewMode === "calendar" && styles.modeBtnTextActive]}>Calendar</Text>
               </TouchableEx>
+              <TouchableEx style={[styles.modeBtn, viewMode === "ranking" && styles.modeBtnActive]} onPress={() => setViewMode("ranking")}>
+                <Text style={[styles.modeBtnText, viewMode === "ranking" && styles.modeBtnTextActive]}>Ranking</Text>
+              </TouchableEx>
             </View>
 
           </View>
 
-          {viewMode !== "calendar" && <View style={styles.dateRow}>
+          {viewMode !== "calendar" && viewMode !== "ranking" && <View style={styles.dateRow}>
             {/* Date Controls */}
             <View style={styles.dateControl}>
               <TouchableEx
@@ -212,7 +218,14 @@ export default function Analytics() {
 
         {/* --- Main Content --- */}
         <View style={styles.contentArea}>
-          {viewMode === "calendar" ? (
+          {viewMode === "ranking" ? (
+            <ScrollView contentContainerStyle={{ padding: spacing.medium, gap: 12 }}>
+              <Text style={{ color: theme.colors.text, fontWeight: "bold" }}>Time together · last month</Text>
+              {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? "Loading records…" : "Connect to VRCP Desktop to view records."}</Text>
+                : statistics.data.ranking.length === 0 ? <Text style={{ color: theme.colors.text }}>No records.</Text>
+                : statistics.data.ranking.map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs)}</Text></TouchableEx>)}
+            </ScrollView>
+          ) : viewMode === "calendar" ? (
             <HistoryCalendar targetDate={targetDate} getLocalSessions={getLocalSessions} syncRevision={syncRevision} />
           ) : loading ? (
             <View style={styles.centerContainer}>

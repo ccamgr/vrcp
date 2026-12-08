@@ -12,6 +12,7 @@ type Commands = typeof import("../../src/generated/bindings").commands;
 type Events = typeof import("../../src/generated/bindings").events;
 
 const mockUser: AuthUser = {
+  id: "usr_demo",
   displayName: "Alicia Example",
   iconUrl: null,
 };
@@ -180,6 +181,9 @@ export const mockCommands: Commands = {
           (end === null || session.startTime <= end),
       ),
     );
+  },
+  async getStatistics() {
+    return ok({ users: [], worlds: [], ranking: [] });
   },
   async getLogDirectory() {
     const settings: LogDirectorySettings = {

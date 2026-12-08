@@ -65,6 +65,14 @@ async getSessions(start: number | null, end: number | null) : Promise<Result<Ses
     else return { status: "error", error: e  as any };
 }
 },
+async getStatistics(selfId: string, start: number, end: number) : Promise<Result<Statistics, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_statistics", { selfId, start, end }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getLogDirectory() : Promise<Result<LogDirectorySettings, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_log_directory") };
@@ -173,7 +181,7 @@ vrcLogEvent: "vrc-log-event"
 /** user-defined types **/
 
 export type AppNotification = { id: string; type: string; message: string; senderUsername: string | null; createdAt: string; unread: boolean }
-export type AuthUser = { displayName: string; iconUrl: string | null }
+export type AuthUser = { id: string; displayName: string; iconUrl: string | null }
 export type FriendInstance = { worldId: string; instanceId: string; worldName: string; worldThumbnailUrl: string | null; userCount: number | null; instanceType: string; capacity: number | null; region: string | null; favoriteFriendCount: number; friends: FriendPresence[] }
 export type FriendInstancesResponse = { instances: FriendInstance[]; favoriteSortAvailable: boolean }
 export type FriendPresence = { id: string; displayName: string; iconUrl: string | null; status: string }
@@ -184,7 +192,10 @@ export type LoginResponse = { user: AuthUser | null; requires2fa: boolean; type2
 export type PlayerInterval = { userId: string; name: string; intervals: Interval[]; totalDurationMs: number }
 export type ProcessStatus = "unknown" | "running" | "stopped"
 export type SessionPayload = { sourceId: number; worldName: string; instanceId: string; startTime: number; endTime: number; durationMs: number; username: string | null; players: PlayerInterval[] }
+export type Statistics = { users: UserRecord[]; worlds: WorldRecord[]; ranking: UserRecord[] }
+export type UserRecord = { userId: string; name: string; visits: number; durationMs: number; lastSeen: number; worlds: WorldRecord[] }
 export type VrcLogEvent = { type: "AppStart" } | { type: "AppStop" } | { type: "InvalidAppStop" } | { type: "Login"; data: { username: string; user_id: string } } | { type: "WorldEnter"; data: { world_name: string } } | { type: "InstanceJoin"; data: { world_id: string; instance_id: string } } | { type: "PlayerJoin"; data: { player_name: string; user_id: string } } | { type: "PlayerLeft"; data: { player_name: string; user_id: string } } | { type: "SelfLeft" }
+export type WorldRecord = { worldId: string; name: string; visits: number; durationMs: number; lastVisit: number }
 
 /** tauri-specta globals **/
 

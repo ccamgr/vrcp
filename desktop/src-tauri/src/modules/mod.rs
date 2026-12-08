@@ -2,6 +2,7 @@
 
 pub mod http;
 pub mod process;
+pub mod statistics;
 pub mod systray;
 pub mod vrcapi;
 pub mod watcher;

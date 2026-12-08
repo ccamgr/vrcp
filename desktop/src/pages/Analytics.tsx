@@ -12,15 +12,18 @@ import HistoryCalendar from "../components/analytics/HistoryCalendar";
 import { formatDate } from "../lib/date";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import HistoryStatistics from "../components/analytics/HistoryStatistics";
+import { useAuth } from "../context/AuthContext";
 
 export default function Analytics() {
+  const { user } = useAuth();
   const [targetDate, setTargetDate] = useState<string>(
     formatDate(new Date().getTime()),
   );
   const [sessions, setSessions] = useState<SessionPayload[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar">("list");
+  const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar" | "statistics">("list");
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
 
   const listSessions = useMemo(
@@ -39,7 +42,7 @@ export default function Analytics() {
     return () => {
       cancelled = true;
     };
-  }, [targetDate]);
+  }, [targetDate, user?.id]);
 
   const fetchLogsByDate = async (dateStr: string, isCancelled: () => boolean) => {
     setLoading(true);
@@ -60,7 +63,7 @@ export default function Analytics() {
       const result = await commands.getSessions(startOfDay, endOfDay);
 
       if (result.status === "ok") {
-        if (!isCancelled()) setSessions(result.data);
+        if (!isCancelled()) setSessions(result.data.map((session) => ({ ...session, players: session.players.filter((player) => !user?.id || player.userId !== user.id) })));
       } else {
         console.error(result.error);
       }
@@ -109,7 +112,7 @@ export default function Analytics() {
           )}
 
           {/* 日付操作 */}
-          {viewMode !== "calendar" && <Card className="flex gap-2 p-1 shadow-none">
+          {viewMode !== "calendar" && viewMode !== "statistics" && <Card className="flex gap-2 p-1 shadow-none">
             <Button
               onClick={() => handleDateChange(-1)}
               aria-label="Previous day"
@@ -138,19 +141,20 @@ export default function Analytics() {
             <span className="sr-only">History view</span>
             <select
               value={viewMode}
-              onChange={(event) => setViewMode(event.target.value as "list" | "timeline" | "calendar")}
+              onChange={(event) => setViewMode(event.target.value as "list" | "timeline" | "calendar" | "statistics")}
               className="min-h-10 rounded-md border border-border bg-card px-3 text-sm text-foreground"
             >
               <option value="list">List</option>
               <option value="timeline">Timeline</option>
               <option value="calendar">Calendar</option>
+              <option value="statistics">Records</option>
             </select>
           </label>
         </div>
       </header>
 
       <div className="relative flex-1 overflow-hidden bg-background">
-        {viewMode === "calendar" ? (
+        {viewMode === "statistics" ? <HistoryStatistics /> : viewMode === "calendar" ? (
           <HistoryCalendar targetDate={targetDate} />
         ) : loading ? (
           <div className="flex h-full items-center justify-center text-muted-foreground">

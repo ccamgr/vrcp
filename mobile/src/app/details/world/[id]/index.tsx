@@ -42,6 +42,7 @@ import { useFavorites } from "@/hooks/vrc/useFavorites";
 import { useUser } from "@/hooks/vrc/useUser";
 import { useSelfInvite } from "@/hooks/useSelfInvite";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import HistoryRecord from "@/components/features/HistoryRecord";
 
 export default function WorldDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -241,6 +242,7 @@ export default function WorldDetail() {
                   </Text>
                 </View>
               </DetailItemContainer>
+              <HistoryRecord worldId={id} />
             </ScrollView>
           )}
 

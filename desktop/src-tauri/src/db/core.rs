@@ -97,6 +97,33 @@ impl DB {
         self.sessions().get_sessions(start, end).await
     }
 
+    pub async fn statistics(
+        &self,
+        self_id: &str,
+        start: i64,
+        end: i64,
+    ) -> DbResult<crate::modules::statistics::Statistics> {
+        if start > end {
+            return Err(DbErr::Custom("Invalid statistics range".into()));
+        }
+        self.backfill_sessions().await?;
+        let _guard = self.projection_lock.lock().await;
+        let repo = self.sessions();
+        let mut cursor = None;
+        let mut all = Vec::new();
+        loop {
+            let (page, next) = repo.get_sessions_page(None, None, cursor, 500).await?;
+            all.extend(page);
+            match next {
+                Some(value) => cursor = Some(value),
+                None => break,
+            }
+        }
+        Ok(crate::modules::statistics::calculate(
+            &all, self_id, start, end,
+        ))
+    }
+
     pub async fn get_sessions_page(
         &self,
         start: Option<i64>,

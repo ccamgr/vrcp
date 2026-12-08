@@ -1,6 +1,7 @@
 import { LogPayload } from "@/generated/desktopapi/type";
 
 export interface PlayerInterval {
+  userId?: string;
   name: string;
   intervals: { start: number; end: number }[]; // 1回の滞在で複数回出入りする可能性に対応
   totalDurationMs: number;

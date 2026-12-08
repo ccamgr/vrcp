@@ -48,6 +48,7 @@ pub fn create_specta_builder() -> SpectaBuilder {
             cmds::vrclog::logs::get_logs,
             cmds::vrclog::logs::delete_all_logs,
             cmds::vrclog::sessions::get_sessions,
+            cmds::vrclog::sessions::get_statistics,
             cmds::vrclog::config::get_log_directory,
             cmds::vrclog::config::set_log_directory,
             cmds::vrcapi::auth::login,
