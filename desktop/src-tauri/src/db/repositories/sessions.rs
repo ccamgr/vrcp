@@ -306,8 +306,7 @@ impl SessionsRepository {
 
         let mut payloads = Vec::with_capacity(sessions.len());
         for session in sessions {
-            let app = apps
-                .get(&session.app_session_id)
+            apps.get(&session.app_session_id)
                 .ok_or_else(|| DbErr::Custom("Missing parent app session".to_string()))?;
             let start_time = session.start_time;
             let end_time = session
@@ -360,7 +359,7 @@ impl SessionsRepository {
                 start_time,
                 end_time,
                 duration_ms: end_time - start_time,
-                username: app.username.clone(),
+                username: None,
                 players: player_payloads,
             });
         }
@@ -426,7 +425,6 @@ async fn project_event<C: ConnectionTrait>(db: &C, payload: &LogPayload) -> Resu
                 end_time: Set(None),
                 last_event_time: Set(payload.timestamp),
                 is_graceful: Set(None),
-                username: Set(None),
                 pending_world_name: Set(None),
                 ..Default::default()
             }
@@ -443,11 +441,8 @@ async fn project_event<C: ConnectionTrait>(db: &C, payload: &LogPayload) -> Resu
                 close_app(db, app, payload.timestamp, false).await?;
             }
         }
-        VrcLogEvent::Login { username, .. } => {
-            if let Some(app) = touch_active_app(db, payload.timestamp).await? {
-                let mut active: app_sessions::ActiveModel = app.into();
-                active.username = Set(Some(username.clone()));
-                active.update(db).await?;
+        VrcLogEvent::Login { .. } => {
+            if touch_active_app(db, payload.timestamp).await?.is_some() {
                 touch_active_instance(db, payload.timestamp).await?;
             }
         }
@@ -827,7 +822,7 @@ mod tests {
         assert_eq!(sessions[0].instance_id, "wrld_test:1");
         assert_eq!(sessions[0].start_time, 130);
         assert_eq!(sessions[0].end_time, 160);
-        assert_eq!(sessions[0].username.as_deref(), Some("Me"));
+        assert_eq!(sessions[0].username, None);
         assert_eq!(sessions[0].players.len(), 2);
         let friend = sessions[0]
             .players

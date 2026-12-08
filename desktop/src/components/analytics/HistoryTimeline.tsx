@@ -5,6 +5,8 @@ import { formatTime } from "../../lib/date";
 import { Card } from "../ui/Card";
 import { StatusChip } from "../ui/StatusChip";
 import { UserChip } from "../ui/UserChip";
+import { useAuth } from "../../context/AuthContext";
+import { sessionParticipants } from "../../lib/sessionParticipants";
 
 // ============================================================================
 
@@ -20,11 +22,13 @@ export default function HistoryTimeline({
   sessions: SessionPayload[];
   targetDate: string;
 }) {
+  const { user } = useAuth();
   // ツールチップ用の状態
   const [hoveredSession, setHoveredSession] = useState<SessionPayload | null>(
     null,
   );
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const hoveredOthers = hoveredSession ? sessionParticipants(hoveredSession.players, user?.id).others : [];
 
   // 1. 時間軸の計算 (Min - Max)
   const { timelineStart, timelineEnd, totalDuration } = useMemo(() => {
@@ -261,13 +265,13 @@ export default function HistoryTimeline({
 
           <div>
             <div className="mb-2 flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-              <Users size={12} /> Met Players ({hoveredSession.players.length})
+              <Users size={12} /> Met Players ({hoveredOthers.length})
             </div>
-            {hoveredSession.players.length === 0 ? (
+            {hoveredOthers.length === 0 ? (
               <p className="text-xs italic text-muted-foreground">No one met.</p>
             ) : (
               <div className="space-y-1">
-                {hoveredSession.players.slice(0, 8).map((p, i) => (
+                {hoveredOthers.slice(0, 8).map((p, i) => (
                   <div key={i} className="flex items-center justify-between gap-2">
                     <UserChip user={{ displayName: p.name, iconUrl: null, status: "offline" }} />
                     <span className="text-[10px] text-muted-foreground">
@@ -275,9 +279,9 @@ export default function HistoryTimeline({
                     </span>
                   </div>
                 ))}
-                {hoveredSession.players.length > 8 && (
+                {hoveredOthers.length > 8 && (
                   <div className="pt-1 text-center text-[10px] text-muted-foreground">
-                    ... and {hoveredSession.players.length - 8} more
+                    ... and {hoveredOthers.length - 8} more
                   </div>
                 )}
               </div>

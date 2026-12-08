@@ -11,6 +11,8 @@ import { Card } from "../ui/Card";
 import { IconButton } from "../ui/Button";
 import { StatusChip } from "../ui/StatusChip";
 import { UserChip } from "../ui/UserChip";
+import { useAuth } from "../../context/AuthContext";
+import { sessionParticipants } from "../../lib/sessionParticipants";
 
 export default function HistoryListView({
   sessions,
@@ -168,6 +170,8 @@ function SessionCard({
   collapsed: boolean;
   onToggleCollapsed: () => void;
 }) {
+  const { user } = useAuth();
+  const { self, others } = sessionParticipants(session.players, user?.id);
   const durationMin = Math.floor(session.durationMs / 1000 / 60);
   const canInvite = session.instanceId.startsWith("wrld_") && session.instanceId.includes(":");
   const inviteLabel = !canInvite
@@ -206,7 +210,7 @@ function SessionCard({
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden text-right text-xs text-muted-foreground sm:block">
-            {session.players.length} people met
+            {others.length} people met
           </div>
           <div className="flex items-center gap-2">
             <IconButton
@@ -271,27 +275,17 @@ function SessionCard({
 
       {/* タイムラインエリア */}
       {!collapsed && <div id={contentId} className="relative p-4">
-        {/* 自分 (Self) のベースバー */}
-        <div className="mb-4">
-          <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-            <UserChip user={{ displayName: session.username || "You", iconUrl: null, status: "offline" }} />
-            <span>{durationMin} min</span>
-          </div>
-          <div className="relative h-2 w-full overflow-hidden rounded-full bg-primary/25">
-            {/* 自分はずっといるので全幅 */}
-            <div className="absolute left-0 top-0 h-full w-full bg-primary opacity-50" />
-          </div>
-        </div>
+        {self && <div className="mb-4"><PlayerTimelineRow player={self} sessionStart={session.startTime} sessionDuration={session.durationMs} isSelf /></div>}
 
         {/* 他のプレイヤーリスト */}
-        {session.players.length > 0 && (
-          <div className="mt-2 space-y-2 border-t border-border pt-2">
+        {others.length > 0 && (
+          <div className={self ? "mt-2 space-y-2 border-t border-border pt-2" : "space-y-2"}>
             <div className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
               Met Players
             </div>
-            {session.players.map((player) => (
+            {others.map((player) => (
               <PlayerTimelineRow
-                key={player.name}
+                key={player.userId}
                 player={player}
                 sessionStart={session.startTime}
                 sessionDuration={session.durationMs}
@@ -300,7 +294,7 @@ function SessionCard({
           </div>
         )}
 
-        {session.players.length === 0 && (
+        {others.length === 0 && (
           <p className="text-xs italic text-muted-foreground">
             No other players detected during this session.
           </p>
@@ -314,10 +308,12 @@ function PlayerTimelineRow({
   player,
   sessionStart,
   sessionDuration,
+  isSelf = false,
 }: {
   player: PlayerInterval;
   sessionStart: number;
   sessionDuration: number;
+  isSelf?: boolean;
 }) {
   const pDurationMin = Math.floor(player.totalDurationMs / 1000 / 60);
 
@@ -335,20 +331,14 @@ function PlayerTimelineRow({
         {/* 滞在区間の描画 (複数回出入りに対応) */}
         {player.intervals.map((interval, i) => {
           // セッション開始からの経過時間(%)を計算
-          const startPercent = Math.max(
-            0,
-            ((interval.start - sessionStart) / sessionDuration) * 100,
-          );
-          const endPercent = Math.min(
-            100,
-            ((interval.end - sessionStart) / sessionDuration) * 100,
-          );
-          const widthPercent = endPercent - startPercent;
+          const startPercent = Math.min(100, Math.max(0, ((interval.start - sessionStart) / Math.max(1, sessionDuration)) * 100));
+          const endPercent = Math.max(0, Math.min(100, ((interval.end - sessionStart) / Math.max(1, sessionDuration)) * 100));
+          const widthPercent = Math.max(0, endPercent - startPercent);
 
           return (
             <div
               key={i}
-              className="absolute top-0 h-full rounded-full bg-secondary opacity-70 transition-opacity group-hover:opacity-100"
+              className={`absolute top-0 h-full rounded-full ${isSelf ? "bg-primary" : "bg-secondary"} opacity-70 transition-opacity group-hover:opacity-100`}
               style={{
                 left: `${startPercent}%`,
                 width: `${widthPercent}%`,

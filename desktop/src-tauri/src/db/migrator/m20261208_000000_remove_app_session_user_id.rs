@@ -49,7 +49,7 @@ mod tests {
         Migrator::up(&db, Some(4)).await.unwrap();
         db.execute_unprepared("INSERT INTO logs(id,timestamp,event_type,data,hash) VALUES(42,15,'Login','legacy data',123)").await.unwrap();
         db.execute_unprepared("INSERT INTO app_sessions(id,start_time,end_time,is_graceful,last_event_time,user_id,username) VALUES(7,10,100,1,100,'usr_old','Old'); INSERT INTO instance_sessions(id,app_session_id,world_name,instance_id,start_time,end_time,is_graceful,last_event_time) VALUES(8,7,'World','wrld_test:1',20,90,1,90); INSERT INTO user_sessions(id,instance_session_id,user_id,display_name,join_time,leave_time) VALUES(9,8,'usr_friend','Friend',30,80); INSERT INTO settings(key,value) VALUES('session_projection_version','1'),('session_projection_status','complete'),('session_sync_generation','17');").await.unwrap();
-        Migrator::up(&db, None).await.unwrap();
+        Migrator::up(&db, Some(1)).await.unwrap();
         let columns = db
             .query_all(Statement::from_string(
                 DatabaseBackend::Sqlite,

@@ -63,7 +63,7 @@ export default function Analytics() {
       const result = await commands.getSessions(startOfDay, endOfDay);
 
       if (result.status === "ok") {
-        if (!isCancelled()) setSessions(result.data.map((session) => ({ ...session, players: session.players.filter((player) => !user?.id || player.userId !== user.id) })));
+        if (!isCancelled()) setSessions(result.data);
       } else {
         console.error(result.error);
       }

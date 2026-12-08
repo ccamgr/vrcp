@@ -4,6 +4,7 @@ import { commands, type SessionPayload } from "../../bindings";
 import { IconButton } from "../ui/Button";
 import HistoryListView from "./HistoryListView";
 import { useAuth } from "../../context/AuthContext";
+import { sessionParticipants } from "../../lib/sessionParticipants";
 
 type Day = { date: Date; sessions: SessionPayload[] };
 
@@ -36,7 +37,7 @@ export default function HistoryCalendar({ targetDate }: { targetDate: string }) 
     commands.getSessions(start, end - 1).then((result) => {
       if (cancelled) return;
       if (result.status === "error") setError(result.error);
-      else setSessions(result.data.map((session) => ({ ...session, players: session.players.filter((player) => !user?.id || player.userId !== user.id) })));
+      else setSessions(result.data);
     }).catch((cause) => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
     }).finally(() => {
@@ -95,7 +96,7 @@ export default function HistoryCalendar({ targetDate }: { targetDate: string }) 
           <div className="space-y-2 p-4">{selected.sessions.length ? [...selected.sessions].sort((a, b) => b.startTime - a.startTime).map((session) => <button key={session.sourceId} type="button" onClick={() => setDetail(session)} className="w-full rounded-lg border border-border bg-card p-4 text-left hover:border-primary">
             <span className="block truncate font-medium">{session.worldName}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{new Date(session.startTime).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} – {new Date(session.endTime).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} · {formatDuration(session.durationMs)}</span>
-            <span className="mt-1 block text-xs text-muted-foreground">{session.players.length} met</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{sessionParticipants(session.players, user?.id).others.length} met</span>
           </button>) : <p className="text-muted-foreground">No activity recorded on this day.</p>}</div></> : <p className="p-6 text-muted-foreground">Select a day to view its visits.</p>}
       </aside>
       <dialog ref={dialogRef} onClose={() => setDetail(null)} aria-labelledby="session-detail-title" className="vrcp-dialog w-[min(90vw,640px)] !max-w-none max-h-[85vh] overflow-y-auto">
