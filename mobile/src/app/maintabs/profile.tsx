@@ -179,28 +179,26 @@ export default function Profile() {
               />
             }
           >
-            <DetailItemContainer title={t("pages.detail_user.sectionLabel_location")}>
-              {instance.isLoading && worldId && instanceId ? (
-                <LoadingIndicator size={30} />
-              ) : instance.data && worldId && instanceId ? (
-                <TouchableEx style={styles.location} onPress={() => routeToInstance(worldId, instanceId)}>
-                  {instance.data.world?.thumbnailImageUrl && (
-                    <CachedImage style={styles.locationImage} src={instance.data.world.thumbnailImageUrl} />
-                  )}
-                  <View style={styles.detailItemContent}>
-                    <Text numberOfLines={1} style={{ color: theme.colors.text }}>{instance.data.world?.name}</Text>
-                    <Text numberOfLines={1} style={{ color: theme.colors.text }}>
-                      {`${getInstanceType(instance.data.type)} #${instance.data.name}${instance.data.displayName ? ` (${instance.data.displayName})` : ""}`}
-                    </Text>
-                    <Text style={{ color: theme.colors.text }}>{`${instance.data.userCount}/${instance.data.capacity}`}</Text>
-                  </View>
-                </TouchableEx>
-              ) : (
-                <Text style={{ color: theme.colors.text }}>
-                  {t(location.isOffline ? "pages.detail_user.userLocation_offline" : location.isPrivate ? "pages.detail_user.userLocation_private" : location.isTraveling ? "pages.detail_user.userLocation_traveling" : "pages.detail_user.userLocation_unknown")}
-                </Text>
-              )}
-            </DetailItemContainer>
+            {worldId && instanceId && !instance.isError && (instance.isLoading || instance.data) && (
+              <DetailItemContainer title={t("pages.detail_user.sectionLabel_location")}>
+                {instance.isLoading ? (
+                  <LoadingIndicator size={30} />
+                ) : instance.data ? (
+                  <TouchableEx style={styles.location} onPress={() => routeToInstance(worldId, instanceId)}>
+                    {instance.data.world?.thumbnailImageUrl && (
+                      <CachedImage style={styles.locationImage} src={instance.data.world.thumbnailImageUrl} />
+                    )}
+                    <View style={styles.detailItemContent}>
+                      <Text numberOfLines={1} style={{ color: theme.colors.text }}>{instance.data.world?.name}</Text>
+                      <Text numberOfLines={1} style={{ color: theme.colors.text }}>
+                        {`${getInstanceType(instance.data.type)} #${instance.data.name}${instance.data.displayName ? ` (${instance.data.displayName})` : ""}`}
+                      </Text>
+                      <Text style={{ color: theme.colors.text }}>{`${instance.data.userCount}/${instance.data.capacity}`}</Text>
+                    </View>
+                  </TouchableEx>
+                ) : null}
+              </DetailItemContainer>
+            )}
 
             <DetailItemContainer title={t("pages.profile.sectionLabel_bio")}>
               <View style={styles.detailItemContent}>
