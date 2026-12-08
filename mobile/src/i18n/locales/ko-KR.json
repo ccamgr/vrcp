@@ -250,6 +250,8 @@
       "sectionLabel_info": "정보"
     },
     "detail_world": {
+      "menuLabel_create_invite": "Public (US) 생성 후 나를 초대",
+      "menuLabel_creating_invite": "생성 및 초대 중…",
       "label": "월드 정보",
       "tabLabel_info": "정보",
       "tabLabel_instances": "인스턴스",
@@ -268,6 +270,7 @@
       "section_info_created": "생성일: {{date, yyyy년 M월 d일}}"
     },
     "detail_instance": {
+      "menuLabel_invite_me": "나를 초대",
       "label": "인스턴스 정보",
       "menuLabel_json": "JSON 데이터",
       "sectionLabel_owner": "소유자",

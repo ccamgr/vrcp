@@ -74,7 +74,13 @@ const DrawerContent = ({
           <TouchableEx
             key={`menu-item-${index}-${item.title}`}
             onPress={onPress}
-            style={styles.drawerItemContainer}
+            disabled={item.disabled}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !!item.disabled }}
+            style={[
+              styles.drawerItemContainer,
+              item.disabled && styles.disabled,
+            ]}
           >
             {item.icon && (
               <IconSymbol
@@ -83,7 +89,9 @@ const DrawerContent = ({
                 color={theme.colors.text}
               />
             )}
-            <Text style={{ color: theme.colors.text }}>{item.title}</Text>
+            <Text style={[styles.drawerItemText, { color: theme.colors.text }]}>
+              {item.title}
+            </Text>
           </TouchableEx>
         );
       })}
@@ -115,6 +123,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.large,
     // borderColor: "blue", borderStyle: "dashed", borderWidth: 1,
   },
+  drawerItemText: { flex: 1 },
+  disabled: { opacity: 0.5 },
   drawerItemDivider: {
     marginHorizontal: spacing.medium,
     borderBottomWidth: 1,

@@ -12,7 +12,6 @@ import {
   radius,
   spacing,
 } from "@/configs/styles";
-import { useVRChat } from "@/contexts/VRChatContext";
 import { extractErrMsg } from "@/lib/utils";
 import {
   getAuthorTags,
@@ -21,7 +20,7 @@ import {
   InstanceLike,
   parseInstanceId,
 } from "@/lib/vrchat";
-import { InstanceRegion, InstanceType, User, World } from "@/generated/vrcapi";
+import { InstanceRegion, InstanceType } from "@/generated/vrcapi";
 import { useTheme } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router/build/hooks";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -47,13 +46,12 @@ import HistoryRecord from "@/components/features/HistoryRecord";
 export default function WorldDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const enableJsonViewer = useSetting().settings.otherOptions_enableJsonViewer;
-  const vrc = useVRChat();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const theme = useTheme();
   const [mode, setMode] = useState<"info" | "instance">("info");
 
-  const { data: world, refetch } = useWorld(id);
+  const { data: world, refetch, error, errorUpdatedAt } = useWorld(id, true);
   const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   const { data: author } = useUser(world?.id ? world.authorId : undefined);
   const { data: favorites, refetch: refetchFavorites } = useFavorites();
@@ -68,14 +66,18 @@ export default function WorldDetail() {
 
   const handleCreateAndInvite = useCallback(() => {
     if (!world) return;
-    void createAndInviteMyself(world.id, InstanceType.Public, InstanceRegion.Us);
+    void createAndInviteMyself(
+      world.id,
+      InstanceType.Public,
+      InstanceRegion.Us,
+    );
   }, [createAndInviteMyself, world]);
 
   useEffect(() => {
-    refetch().catch((e) =>
-      showToast("error", "Error fetching world data", extractErrMsg(e)),
-    );
-  }, []);
+    if (errorUpdatedAt && error) {
+      showToast("error", t("common.message.failed_to_fetch", { item: t("pages.detail_world.label") }), extractErrMsg(error));
+    }
+  }, [error, errorUpdatedAt, showToast, t]);
 
   const formatAndSortInstances = (
     instances: any[][] | undefined,
@@ -112,9 +114,12 @@ export default function WorldDetail() {
         onPress: () => setOpenChangeFavorite(true),
       },
       {
-        icon: "circle-medium",
-        title: isInviting ? "CREATING INSTANCE..." : "CREATE INSTANCE",
+        icon: "earth-plus",
+        title: isInviting
+          ? t("pages.detail_world.menuLabel_creating_invite")
+          : t("pages.detail_world.menuLabel_create_invite"),
         onPress: handleCreateAndInvite,
+        disabled: !world || isInviting,
       },
       {
         type: "divider",
@@ -127,7 +132,7 @@ export default function WorldDetail() {
         hidden: !enableJsonViewer,
       },
     ],
-    [isFavorite, enableJsonViewer, handleCreateAndInvite, isInviting, t],
+    [isFavorite, enableJsonViewer, handleCreateAndInvite, isInviting, t, world],
   );
 
   useSideMenu(menuItems);
@@ -165,7 +170,10 @@ export default function WorldDetail() {
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               refreshControl={
-                <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+                <RefreshControl
+                  refreshing={isRefreshing}
+                  onRefresh={onRefresh}
+                />
               }
             >
               <DetailItemContainer
@@ -267,7 +275,10 @@ export default function WorldDetail() {
               )}
               contentContainerStyle={styles.listInner}
               refreshControl={
-                <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+                <RefreshControl
+                  refreshing={isRefreshing}
+                  onRefresh={onRefresh}
+                />
               }
             />
           )}

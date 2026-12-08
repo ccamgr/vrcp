@@ -8,12 +8,10 @@ import {
   radius,
   spacing,
 } from "@/configs/styles";
-import { useVRChat } from "@/contexts/VRChatContext";
 import { extractErrMsg } from "@/lib/utils";
-import { Avatar, User } from "@/generated/vrcapi";
 import { useTheme } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router/build/hooks";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { routeToUser } from "@/lib/route";
 import UserOrGroupChip from "@/components/view/chip-badge/UserOrGroupChip";
@@ -22,10 +20,7 @@ import PlatformChips from "@/components/view/chip-badge/PlatformChips";
 import TagChips from "@/components/view/chip-badge/TagChips";
 import { MenuItem } from "@/components/layout/type";
 import ChangeFavoriteModal from "@/components/modals/ChangeFavoriteModal";
-import {
-  enableExperimentalWebImplementation,
-  RefreshControl,
-} from "react-native-gesture-handler";
+import { RefreshControl } from "react-native-gesture-handler";
 import JsonDataModal from "@/components/modals/JsonDataModal";
 import ChangeAvatarModal from "@/components/modals/ChangeAvatarModal";
 import { useToast } from "@/contexts/ToastContext";
@@ -52,7 +47,7 @@ export default function AvatarDetail() {
 
   const { data: favorites, refetch: refetchFavorites } = useFavorites();
   const { data: currentUser, refetch: refetchCurrentUser } = useCurrentUser();
-  const { data: avatar, refetch } = useAvatar(id);
+  const { data: avatar, refetch, error, errorUpdatedAt } = useAvatar(id, true);
   const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   const { data: author } = useUser(avatar?.authorId);
 
@@ -61,10 +56,10 @@ export default function AvatarDetail() {
   );
 
   useEffect(() => {
-    refetch().catch((e) =>
-      showToast("error", "Error fetching avatar data", extractErrMsg(e)),
-    );
-  }, []);
+    if (errorUpdatedAt && error) {
+      showToast("error", t("common.message.failed_to_fetch", { item: t("pages.detail_avatar.label") }), extractErrMsg(error));
+    }
+  }, [error, errorUpdatedAt, showToast, t]);
 
   const isCurrentAvatar = currentUser?.currentAvatar === avatar?.id;
 
@@ -87,6 +82,7 @@ export default function AvatarDetail() {
           ? t("pages.detail_avatar.menuLabel_avatar_nowUsing")
           : t("pages.detail_avatar.menuLabel_avatar_changeTo"),
         onPress: () => !isCurrentAvatar && setOpenChangeAvatar(true),
+        disabled: isCurrentAvatar,
         hidden: !isFavorite && avatar?.authorId !== currentUser?.id,
       },
       {

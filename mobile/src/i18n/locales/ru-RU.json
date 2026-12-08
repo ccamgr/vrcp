@@ -250,6 +250,8 @@
       "sectionLabel_info": "Информация"
     },
     "detail_world": {
+      "menuLabel_create_invite": "Создать Public (US) и пригласить себя",
+      "menuLabel_creating_invite": "Создание и приглашение…",
       "label": "Детали мира",
       "tabLabel_info": "Информация",
       "tabLabel_instances": "Инстансы",
@@ -268,6 +270,7 @@
       "section_info_created": "Создано: {{date, dd.MM.yyyy}}"
     },
     "detail_instance": {
+      "menuLabel_invite_me": "Пригласить себя",
       "label": "Детали инстанса",
       "menuLabel_json": "Исходные данные JSON",
       "sectionLabel_owner": "Владелец",

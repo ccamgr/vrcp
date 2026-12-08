@@ -7,7 +7,13 @@ import { extractErrMsg } from "@/lib/utils";
 import { CalendarEvent } from "@/generated/vrcapi";
 import { useTheme } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router/build/hooks";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { RefreshControl } from "react-native-gesture-handler";
 import { MenuItem } from "@/components/layout/type";
@@ -49,11 +55,7 @@ export default function EventDetail() {
       });
       setEvent(response.data);
     } catch (error) {
-      showToast(
-        "error",
-        t("features.event.load_failed"),
-        extractErrMsg(error),
-      );
+      showToast("error", t("features.event.load_failed"), extractErrMsg(error));
     } finally {
       fetchingRef.current = false;
     }
@@ -100,13 +102,16 @@ export default function EventDetail() {
   const menuItems: MenuItem[] = useMemo(
     () => [
       {
-        icon: "circle-medium",
+        icon: event?.userInterest?.isFollowing
+          ? "calendar-minus"
+          : "calendar-plus",
         title: isUpdatingFollow
           ? t("features.event.follow_updating")
           : event?.userInterest?.isFollowing
             ? t("features.event.unfollow")
             : t("features.event.follow"),
         onPress: () => void toggleFollow(),
+        disabled: !event || isUpdatingFollow,
       },
       {
         type: "divider",
@@ -119,7 +124,13 @@ export default function EventDetail() {
         hidden: !enableJsonViewer,
       },
     ],
-    [enableJsonViewer, event?.userInterest?.isFollowing, isUpdatingFollow, t, toggleFollow],
+    [
+      enableJsonViewer,
+      event,
+      isUpdatingFollow,
+      t,
+      toggleFollow,
+    ],
   );
   useSideMenu(menuItems);
 

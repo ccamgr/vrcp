@@ -250,6 +250,8 @@
       "sectionLabel_info": "Info"
     },
     "detail_world": {
+      "menuLabel_create_invite": "Create Public (US) and invite me",
+      "menuLabel_creating_invite": "Creating and inviting…",
       "label": "World Details",
       "tabLabel_info": "Info",
       "tabLabel_instances": "Instances",
@@ -268,6 +270,7 @@
       "section_info_created": "Created: {{date, dd/MM/yyyy}}"
     },
     "detail_instance": {
+      "menuLabel_invite_me": "Invite Myself",
       "label": "Instance Details",
       "menuLabel_json": "Raw JSON Data",
       "sectionLabel_owner": "Owner",

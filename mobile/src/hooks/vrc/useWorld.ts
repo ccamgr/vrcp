@@ -4,8 +4,8 @@ import { useVRChat } from "@/contexts/VRChatContext";
 import { World } from "@/generated/vrcapi";
 import { vrcQueryKeys } from "@/lib/queryClient";
 import { hasVrcIdPrefix } from "@/lib/vrcapiModels";
+import { detailQueryFreshness } from "./detailQueryFreshness";
 
-const STALE_TIME = 7 * 24 * 60 * 60 * 1000;
 export const useWorld = (worldId?: string, forceRefetch = false) => {
   const auth = useAuth();
   const vrc = useVRChat();
@@ -18,9 +18,7 @@ export const useWorld = (worldId?: string, forceRefetch = false) => {
     queryFn: async () =>
       (await vrc.worldsApi.getWorld({ worldId: worldId! })).data,
     enabled: !!accountId && hasValidWorldId,
-    staleTime: forceRefetch ? 0 : STALE_TIME,
-    gcTime: STALE_TIME,
-    refetchOnMount: forceRefetch ? "always" : true,
+    ...detailQueryFreshness(forceRefetch),
     meta: { persist: true },
   });
   return {

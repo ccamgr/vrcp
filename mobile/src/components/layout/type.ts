@@ -5,7 +5,7 @@ export interface ButtonItem {
   title: string;
   onPress?: () => void;
   color?: string;
-  variant?: 'plain' | 'tinted' | 'filled';
+  variant?: "plain" | "tinted" | "filled";
   disabled?: boolean;
 }
 export interface ButtonItemForFooter extends ButtonItem {
@@ -15,11 +15,11 @@ export interface ButtonItemForFooter extends ButtonItem {
   // align?: "left" | "right";
 }
 
-
 export interface MenuItem {
   icon?: SupportedIconNames;
   title?: string;
   onPress?: () => void;
   type?: "button" | "divider";
   hidden?: boolean;
+  disabled?: boolean;
 }

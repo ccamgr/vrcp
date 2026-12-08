@@ -4,8 +4,8 @@ import { useVRChat } from "@/contexts/VRChatContext";
 import { Avatar } from "@/generated/vrcapi";
 import { vrcQueryKeys } from "@/lib/queryClient";
 import { hasVrcIdPrefix } from "@/lib/vrcapiModels";
+import { detailQueryFreshness } from "./detailQueryFreshness";
 
-const STALE_TIME = 7 * 24 * 60 * 60 * 1000;
 export const useAvatar = (avatarId?: string, forceRefetch = false) => {
   const auth = useAuth();
   const vrc = useVRChat();
@@ -18,9 +18,7 @@ export const useAvatar = (avatarId?: string, forceRefetch = false) => {
     queryFn: async () =>
       (await vrc.avatarsApi.getAvatar({ avatarId: avatarId! })).data,
     enabled: !!accountId && hasValidAvatarId,
-    staleTime: forceRefetch ? 0 : STALE_TIME,
-    gcTime: STALE_TIME,
-    refetchOnMount: forceRefetch ? "always" : true,
+    ...detailQueryFreshness(forceRefetch),
     meta: { persist: true },
   });
   return {

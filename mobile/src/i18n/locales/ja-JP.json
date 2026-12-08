@@ -247,6 +247,8 @@
       "sectionLabel_info": "情報"
     },
     "detail_world": {
+      "menuLabel_create_invite": "Public（US）を作成して自分を招待",
+      "menuLabel_creating_invite": "作成・招待中…",
       "label": "ワールド詳細",
       "tabLabel_info": "情報",
       "tabLabel_instances": "インスタンス",

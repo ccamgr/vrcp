@@ -247,6 +247,8 @@
       "sectionLabel_info": "資訊"
     },
     "detail_world": {
+      "menuLabel_create_invite": "建立 Public（US）並邀請自己",
+      "menuLabel_creating_invite": "正在建立並邀請…",
       "label": "世界詳細資訊",
       "tabLabel_info": "資訊",
       "tabLabel_instances": "實例",
@@ -265,6 +267,7 @@
       "section_info_created": "發布日期: {{date, yyyy年M月d日}}"
     },
     "detail_instance": {
+      "menuLabel_invite_me": "邀請自己",
       "label": "實例詳細資訊",
       "menuLabel_json": "原始 JSON 資料",
       "sectionLabel_platform": "平台",

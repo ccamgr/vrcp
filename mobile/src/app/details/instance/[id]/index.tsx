@@ -77,11 +77,7 @@ export default function InstanceDetail() {
       const res = await vrc.instancesApi.getInstance({ worldId, instanceId });
       setInstance(res.data);
     } catch (e) {
-      showToast(
-        "error",
-        t("features.instance.load_failed"),
-        extractErrMsg(e),
-      );
+      showToast("error", t("features.instance.load_failed"), extractErrMsg(e));
     }
   }, [instanceId, showToast, t, vrc.instancesApi, worldId]);
 
@@ -122,10 +118,14 @@ export default function InstanceDetail() {
   const friendsInInstance = useMemo(() => {
     if (!instance || !allFriends) return [];
     const location = `${instance.worldId}:${instance.instanceId}`;
-    return allFriends.filter((f) => f.location === location && f.id !== currentUser?.id);
+    return allFriends.filter(
+      (f) => f.location === location && f.id !== currentUser?.id,
+    );
   }, [instance, allFriends, currentUser?.id]);
   const currentLocation = getCurrentUserLocation(currentUser);
-  const isCurrentUserInInstance = !!instance && !!currentUser &&
+  const isCurrentUserInInstance =
+    !!instance &&
+    !!currentUser &&
     currentLocation === `${instance.worldId}:${instance.instanceId}`;
 
   const [openJson, setOpenJson] = useState(false);
@@ -149,6 +149,7 @@ export default function InstanceDetail() {
           ? t("features.instance.inviting")
           : t("pages.detail_instance.menuLabel_invite_me"),
         onPress: confirmInviteMyself,
+        disabled: isInviting || !instance,
       },
       { type: "divider", hidden: !enableJsonViewer },
       {
@@ -158,7 +159,7 @@ export default function InstanceDetail() {
         hidden: !enableJsonViewer,
       },
     ],
-    [confirmInviteMyself, enableJsonViewer, isInviting, t],
+    [confirmInviteMyself, enableJsonViewer, instance, isInviting, t],
   );
 
   useSideMenu(menuItems);
@@ -214,7 +215,9 @@ export default function InstanceDetail() {
               </View>
             </DetailItemContainer>
 
-            <DetailItemContainer title={t("pages.detail_instance.sectionLabel_userCount")}>
+            <DetailItemContainer
+              title={t("pages.detail_instance.sectionLabel_userCount")}
+            >
               <View style={styles.detailItemContent}>
                 <Text style={{ color: theme.colors.text }}>
                   {t("pages.detail_instance.section_user_count", {

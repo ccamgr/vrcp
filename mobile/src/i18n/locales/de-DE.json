@@ -250,6 +250,8 @@
       "sectionLabel_info": "Info"
     },
     "detail_world": {
+      "menuLabel_create_invite": "Public (US) erstellen und mich einladen",
+      "menuLabel_creating_invite": "Erstellen und Einladen…",
       "label": "Welt-Details",
       "tabLabel_info": "Info",
       "tabLabel_instances": "Instanzen",
@@ -268,6 +270,7 @@
       "section_info_created": "Erstellt am: {{date, dd.MM.yyyy}}"
     },
     "detail_instance": {
+      "menuLabel_invite_me": "Mich selbst einladen",
       "label": "Instanz-Details",
       "menuLabel_json": "Rohe JSON-Daten",
       "sectionLabel_owner": "Besitzer",

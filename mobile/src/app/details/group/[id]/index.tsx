@@ -76,7 +76,16 @@ export default function GroupDetail() {
     } finally {
       setIsUpdatingMembership(false);
     }
-  }, [group, id, isMember, isUpdatingMembership, refetch, showToast, t, vrc.groupsApi]);
+  }, [
+    group,
+    id,
+    isMember,
+    isUpdatingMembership,
+    refetch,
+    showToast,
+    t,
+    vrc.groupsApi,
+  ]);
   const requestMembershipUpdate = useCallback(() => {
     if (!isMembershipActionAvailable) return;
     if (isMember) {
@@ -102,14 +111,15 @@ export default function GroupDetail() {
   const menuItems: MenuItem[] = useMemo(
     () => [
       {
-        icon: "circle-medium",
+        icon: isMember ? "account-minus" : "account-plus",
         title: membershipMenuTitle,
         onPress: isMembershipActionAvailable
           ? requestMembershipUpdate
           : undefined,
+        disabled: !isMembershipActionAvailable || isUpdatingMembership,
       },
       {
-        icon: "circle-medium",
+        icon: "account-group-outline",
         title: t("features.group.instances"),
         onPress: () => setMode("instances"),
       },
@@ -124,7 +134,15 @@ export default function GroupDetail() {
         hidden: !enableJsonViewer,
       },
     ],
-    [enableJsonViewer, isMembershipActionAvailable, membershipMenuTitle, requestMembershipUpdate, t],
+    [
+      enableJsonViewer,
+      isMember,
+      isMembershipActionAvailable,
+      isUpdatingMembership,
+      membershipMenuTitle,
+      requestMembershipUpdate,
+      t,
+    ],
   );
 
   useSideMenu(menuItems);
@@ -202,9 +220,7 @@ export default function GroupDetail() {
                 />
               }
             >
-              <DetailItemContainer
-                title={t("features.group.description")}
-              >
+              <DetailItemContainer title={t("features.group.description")}>
                 <View style={styles.detailItemContent}>
                   <Text style={{ color: theme.colors.text }}>
                     {group.description || t("features.group.no_description")}
@@ -212,9 +228,7 @@ export default function GroupDetail() {
                 </View>
               </DetailItemContainer>
 
-              <DetailItemContainer
-                title={t("features.group.information")}
-              >
+              <DetailItemContainer title={t("features.group.information")}>
                 <View style={styles.detailItemContent}>
                   <Text style={{ color: theme.colors.text }}>
                     {t("features.group.members", {
@@ -235,7 +249,9 @@ export default function GroupDetail() {
                       })}
                     </Text>
                   )}
-                  {group.links?.map((link) => <LinkChip key={link} url={link} />)}
+                  {group.links?.map((link) => (
+                    <LinkChip key={link} url={link} />
+                  ))}
                 </View>
               </DetailItemContainer>
             </ScrollView>

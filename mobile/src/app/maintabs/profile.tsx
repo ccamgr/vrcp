@@ -2,18 +2,16 @@ import GenericScreen from "@/components/layout/GenericScreen";
 import DetailItemContainer from "@/components/features/DetailItemContainer";
 import BadgeChip from "@/components/view/chip-badge/BadgeChip";
 import LinkChip from "@/components/view/chip-badge/LinkChip";
-import RegionBadge from "@/components/view/chip-badge/RegionBadge";
 import CardViewUserDetail from "@/components/view/item-CardView/detail/CardViewUserDetail";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
-import { fontSize, navigationBarHeight, radius, spacing } from "@/configs/styles";
+import { fontSize, radius, spacing } from "@/configs/styles";
 import { useTheme } from "@react-navigation/native";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import ImagePreview from "@/components/view/ImagePreview";
@@ -38,6 +36,7 @@ import {
 } from "@/lib/route";
 import { useTranslation } from "react-i18next";
 import { useSideMenu } from "@/contexts/AppMenuContext";
+import { useSetting } from "@/contexts/SettingContext";
 import { useCurrentUser } from "@/hooks/vrc/useCurrentUser";
 import { usePublicProfile } from "@/hooks/vrc/usePublicProfile";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -46,6 +45,7 @@ import { TouchableEx } from "@/components/CustomElements";
 export default function Profile() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const enableJsonViewer = useSetting().settings.otherOptions_enableJsonViewer;
   const vrc = useVRChat();
   const { data: currentUser, refetch } = useCurrentUser();
   const location = parseLocationString(getCurrentUserLocation(currentUser));
@@ -56,6 +56,7 @@ export default function Profile() {
     queryFn: async () => (await vrc.instancesApi.getInstance({ worldId: worldId!, instanceId: instanceId! })).data,
     enabled: !!worldId && !!instanceId,
   });
+  const { refetch: refetchInstance } = instance;
   const {
     data: publicProfile,
     isError: isPublicProfileError,
@@ -72,8 +73,8 @@ export default function Profile() {
     [currentUser, publicProfile],
   );
   const refreshProfile = useCallback(
-    () => Promise.all([refetch(), refetchPublicProfile(), ...(worldId && instanceId ? [instance.refetch()] : [])]),
-    [refetch, refetchPublicProfile, worldId, instanceId, instance.refetch],
+    () => Promise.all([refetch(), refetchPublicProfile(), ...(worldId && instanceId ? [refetchInstance()] : [])]),
+    [refetch, refetchPublicProfile, worldId, instanceId, refetchInstance],
   );
   const { isRefreshing, onRefresh } = usePullToRefresh(refreshProfile);
 
@@ -129,20 +130,23 @@ export default function Profile() {
       {
         icon: "hanger",
         title: t("pages.profile.menuLabel_route_current_avatar"),
+        disabled: !currentUser?.currentAvatar,
         onPress: () =>
           currentUser?.currentAvatar &&
           routeToAvatar(currentUser.currentAvatar),
       },
       {
         type: "divider",
+        hidden: !enableJsonViewer,
       },
       {
         icon: "code-json",
         title: t("pages.profile.menuLabel_json"),
         onPress: () => setOpenJson(true),
+        hidden: !enableJsonViewer,
       },
     ],
-    [t, currentUser],
+    [t, currentUser, enableJsonViewer],
   );
 
   useSideMenu(menuItems);

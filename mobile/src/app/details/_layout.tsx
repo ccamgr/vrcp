@@ -42,19 +42,31 @@ export default function ModalLayout() {
       {/* user subroutes */}
       <Stack.Screen
         name="user/[id]/worlds"
-        options={{ title: t("pages.detail_user_worlds.label") }}
+        options={{
+          title: t("pages.detail_user_worlds.label"),
+          headerRight: undefined,
+        }}
       />
       <Stack.Screen
         name="user/[id]/groups"
-        options={{ title: t("pages.detail_user_groups.label") }}
+        options={{
+          title: t("pages.detail_user_groups.label"),
+          headerRight: undefined,
+        }}
       />
       <Stack.Screen
         name="user/[id]/mutual-friends"
-        options={{ title: t("pages.detail_user_mutual_friends.label") }}
+        options={{
+          title: t("pages.detail_user_mutual_friends.label"),
+          headerRight: undefined,
+        }}
       />
       <Stack.Screen
         name="user/[id]/mutual-groups"
-        options={{ title: t("pages.detail_user_mutual_groups.label") }}
+        options={{
+          title: t("pages.detail_user_mutual_groups.label"),
+          headerRight: undefined,
+        }}
       />
     </Stack>
   );
