@@ -13,7 +13,9 @@
     "ranking": "排行榜",
     "rankingTitle": "相處時間 · 最近一個月",
     "expandSession": "展開 {{world}} 的工作階段詳情",
-    "collapseSession": "收合 {{world}} 的工作階段詳情"
+    "collapseSession": "收合 {{world}} 的工作階段詳情",
+    "localRankingNotice": "根據已同步的紀錄統計，未同步的時段不計入。",
+    "lastSynced": "上次同步：{{date}}"
   },
   "common": {
     "dateFormats": {

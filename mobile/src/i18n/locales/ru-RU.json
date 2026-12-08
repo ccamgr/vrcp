@@ -13,7 +13,9 @@
     "ranking": "Рейтинг",
     "rankingTitle": "Время вместе · последний месяц",
     "expandSession": "Развернуть сведения о сеансе в {{world}}",
-    "collapseSession": "Свернуть сведения о сеансе в {{world}}"
+    "collapseSession": "Свернуть сведения о сеансе в {{world}}",
+    "localRankingNotice": "На основе синхронизированной истории; отсутствующие периоды не учитываются.",
+    "lastSynced": "Последняя синхронизация: {{date}}"
   },
   "common": {
     "dateFormats": {

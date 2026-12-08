@@ -12,14 +12,15 @@ import { useFocusEffect, useTheme } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { historyDuration, useHistoryStatistics } from "@/hooks/useHistoryStatistics";
+import { historyDuration } from "@/hooks/useHistoryStatistics";
+import { useLocalHistoryRanking } from "@/hooks/useLocalHistoryRanking";
 import { routeToUser } from "@/lib/route";
 
 const SYNC_INTERVAL = 5 * 60 * 1000;
 
 export default function Analytics() {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings } = useSetting();
 
   const [targetDate, setTargetDate] = useState<string>(
@@ -28,9 +29,9 @@ export default function Analytics() {
   const [sessions, setSessions] = useState<WorldSession[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar" | "ranking">("list");
-  const statistics = useHistoryStatistics(viewMode === "ranking");
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
   const [syncRevision, setSyncRevision] = useState(0);
+  const statistics = useLocalHistoryRanking(viewMode === "ranking", syncRevision);
 
   const listSessions = useMemo(
     () =>
@@ -221,7 +222,9 @@ export default function Analytics() {
           {viewMode === "ranking" ? (
             <ScrollView contentContainerStyle={{ padding: spacing.medium, gap: 12 }}>
               <Text style={{ color: theme.colors.text, fontWeight: "bold" }}>{t("historyRecords.rankingTitle")}</Text>
-              {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? t("historyRecords.loading") : t("historyRecords.connectDesktop")}</Text>
+              <Text style={{ color: theme.colors.text, opacity: 0.7 }}>{t("historyRecords.localRankingNotice")}</Text>
+              {statistics.data?.lastSyncTime && <Text style={{ color: theme.colors.text, opacity: 0.7 }}>{t("historyRecords.lastSynced", { date: new Date(statistics.data.lastSyncTime).toLocaleString(i18n.language) })}</Text>}
+              {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? t("historyRecords.loading") : t("common.message.failed_to_fetch", { item: t("historyRecords.ranking") })}</Text>
                 : statistics.data.ranking.length === 0 ? <Text style={{ color: theme.colors.text }}>{t("historyRecords.empty")}</Text>
                 : statistics.data.ranking.slice(0, 10).map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs, t)}</Text></TouchableEx>)}
             </ScrollView>

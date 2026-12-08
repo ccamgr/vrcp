@@ -13,7 +13,9 @@
     "ranking": "Rangliste",
     "rankingTitle": "Gemeinsame Zeit · letzter Monat",
     "expandSession": "Sitzungsdetails für {{world}} ausklappen",
-    "collapseSession": "Sitzungsdetails für {{world}} einklappen"
+    "collapseSession": "Sitzungsdetails für {{world}} einklappen",
+    "localRankingNotice": "Basiert auf synchronisierten Aufzeichnungen; fehlende Zeiträume sind nicht enthalten.",
+    "lastSynced": "Letzte Synchronisierung: {{date}}"
   },
   "common": {
     "dateFormats": {

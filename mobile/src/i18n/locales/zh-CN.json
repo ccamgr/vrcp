@@ -13,7 +13,9 @@
     "ranking": "排行榜",
     "rankingTitle": "相处时长 · 最近一个月",
     "expandSession": "展开 {{world}} 的会话详情",
-    "collapseSession": "折叠 {{world}} 的会话详情"
+    "collapseSession": "折叠 {{world}} 的会话详情",
+    "localRankingNotice": "根据已同步的记录统计，未同步的时段不计入。",
+    "lastSynced": "上次同步：{{date}}"
   },
   "common": {
     "dateFormats": {

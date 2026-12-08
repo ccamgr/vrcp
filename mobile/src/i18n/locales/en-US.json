@@ -13,7 +13,9 @@
     "ranking": "Ranking",
     "rankingTitle": "Time together · last month",
     "expandSession": "Expand session details for {{world}}",
-    "collapseSession": "Collapse session details for {{world}}"
+    "collapseSession": "Collapse session details for {{world}}",
+    "localRankingNotice": "Based on synced history; missing periods are not included.",
+    "lastSynced": "Last sync: {{date}}"
   },
   "common": {
     "dateFormats": {

@@ -13,7 +13,9 @@
     "ranking": "ランキング",
     "rankingTitle": "一緒に過ごした時間 · 直近1か月",
     "expandSession": "{{world}}のセッションを展開",
-    "collapseSession": "{{world}}のセッションを折りたたむ"
+    "collapseSession": "{{world}}のセッションを折りたたむ",
+    "localRankingNotice": "同期済みの履歴を集計しています。未同期の期間は含まれません。",
+    "lastSynced": "最終同期：{{date}}"
   },
   "common": {
     "dateFormats": {
