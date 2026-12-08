@@ -12,6 +12,7 @@ import { routeToWorld } from "@/lib/route";
 import { useTheme } from "@react-navigation/native";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
 
 export default function HistoryRecord({
   userId,
@@ -22,7 +23,7 @@ export default function HistoryRecord({
 }) {
   const query = useHistoryStatistics();
   const theme = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const user = query.data?.users.find((record) => record.userId === userId);
   const world = query.data?.worlds.find((record) => record.worldId === worldId);
   return (
@@ -39,7 +40,7 @@ export default function HistoryRecord({
             <>
               <Text style={{ color: theme.colors.text }}>
                 {t("historyRecords.lastTogether", {
-                  date: new Date(user.lastSeen).toLocaleString(i18n.language),
+                  date: format(new Date(user.lastSeen), t("common.dateFormats.dateTime")),
                 })}
               </Text>
               <Text style={{ color: theme.colors.text }}>
