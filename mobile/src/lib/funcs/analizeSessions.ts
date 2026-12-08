@@ -8,6 +8,7 @@ export interface PlayerInterval {
 }
 
 export interface WorldSession {
+  sourceId?: string;
   worldName: string;
   location: string;
   startTime: number;

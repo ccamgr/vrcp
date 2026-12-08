@@ -11,7 +11,9 @@
     "worldVisits": "Besuche: {{count}} · {{duration}}",
     "duration": "{{hours}} Std. {{minutes}} Min.",
     "ranking": "Rangliste",
-    "rankingTitle": "Gemeinsame Zeit · letzter Monat"
+    "rankingTitle": "Gemeinsame Zeit · letzter Monat",
+    "expandSession": "Sitzungsdetails für {{world}} ausklappen",
+    "collapseSession": "Sitzungsdetails für {{world}} einklappen"
   },
   "common": {
     "dateFormats": {

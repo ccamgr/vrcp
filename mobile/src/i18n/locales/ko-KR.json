@@ -11,7 +11,9 @@
     "worldVisits": "방문 횟수: {{count}}회 · {{duration}}",
     "duration": "{{hours}}시간 {{minutes}}분",
     "ranking": "순위",
-    "rankingTitle": "함께한 시간 · 최근 1개월"
+    "rankingTitle": "함께한 시간 · 최근 1개월",
+    "expandSession": "{{world}} 세션 펼치기",
+    "collapseSession": "{{world}} 세션 접기"
   },
   "common": {
     "dateFormats": {

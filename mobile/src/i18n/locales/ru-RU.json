@@ -11,7 +11,9 @@
     "worldVisits": "Посещений: {{count}} · {{duration}}",
     "duration": "{{hours}} ч {{minutes}} мин",
     "ranking": "Рейтинг",
-    "rankingTitle": "Время вместе · последний месяц"
+    "rankingTitle": "Время вместе · последний месяц",
+    "expandSession": "Развернуть сведения о сеансе в {{world}}",
+    "collapseSession": "Свернуть сведения о сеансе в {{world}}"
   },
   "common": {
     "dateFormats": {

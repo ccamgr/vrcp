@@ -11,7 +11,9 @@
     "worldVisits": "造訪次數：{{count}}次 · {{duration}}",
     "duration": "{{hours}}小時{{minutes}}分鐘",
     "ranking": "排行榜",
-    "rankingTitle": "相處時間 · 最近一個月"
+    "rankingTitle": "相處時間 · 最近一個月",
+    "expandSession": "展開 {{world}} 的工作階段詳情",
+    "collapseSession": "收合 {{world}} 的工作階段詳情"
   },
   "common": {
     "dateFormats": {

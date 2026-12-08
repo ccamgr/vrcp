@@ -11,7 +11,9 @@
     "worldVisits": "訪問回数：{{count}}回 · 滞在時間：{{duration}}",
     "duration": "{{hours}}時間{{minutes}}分",
     "ranking": "ランキング",
-    "rankingTitle": "一緒に過ごした時間 · 直近1か月"
+    "rankingTitle": "一緒に過ごした時間 · 直近1か月",
+    "expandSession": "{{world}}のセッションを展開",
+    "collapseSession": "{{world}}のセッションを折りたたむ"
   },
   "common": {
     "dateFormats": {

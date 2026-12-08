@@ -9,6 +9,7 @@ import { useSelfInvite } from "@/hooks/useSelfInvite";
 import IconSymbol from "@/components/view/icon-components/IconView";
 import { useAuth } from "@/contexts/AuthContext";
 import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
+import { useTranslation } from "react-i18next";
 
 export default function HistoryListView({
   sessions,
@@ -31,7 +32,7 @@ export default function HistoryListView({
       <ScrollView showsVerticalScrollIndicator={false}>
         {sessions.map((session, idx) => (
           <SessionCard
-            key={`${session.startTime}-${idx}`}
+            key={session.sourceId ?? `${session.location}-${session.startTime}-${idx}`}
             session={session}
             theme={theme}
             onLongPressWorld={() => setSelectedSession(session)}
@@ -61,6 +62,8 @@ function SessionCard({
   onLongPressWorld: () => void;
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
+  const [collapsed, setCollapsed] = useState(false);
   const { self, others } = sessionParticipants(session.players, user?.id);
   const formatTime = (ts: number) =>
     new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -118,13 +121,22 @@ function SessionCard({
             )}
           </View>
         </View>
-        <Text style={[styles.cardMetaText, { marginLeft: 8 }]}>
-          {others.length} met
-        </Text>
+        <View style={styles.cardActions}>
+          <Text style={styles.cardMetaText}>{others.length} met</Text>
+          <TouchableEx
+            accessibilityRole="button"
+            accessibilityLabel={t(collapsed ? "historyRecords.expandSession" : "historyRecords.collapseSession", { world: session.worldName })}
+            accessibilityState={{ expanded: !collapsed }}
+            onPress={() => setCollapsed((current) => !current)}
+            style={styles.collapseButton}
+          >
+            <IconSymbol name={collapsed ? "chevron-down" : "chevron-up"} size={22} color={theme.colors.text} />
+          </TouchableEx>
+        </View>
       </View>
 
       {/* Timeline Area */}
-      <View style={styles.cardBody}>
+      {!collapsed && <View style={styles.cardBody}>
         {self && (
           <PlayerTimelineRow
             player={self}
@@ -152,7 +164,7 @@ function SessionCard({
         ) : (
           <Text style={styles.emptyText}>No other players detected.</Text>
         )}
-      </View>
+      </View>}
     </View>
   );
 }
@@ -392,6 +404,17 @@ const styles = StyleSheet.create({
   cardMetaText: {
     fontSize: 12,
     color: "#94a3b8",
+  },
+  cardActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: spacing.small,
+  },
+  collapseButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
   },
   badge: {
     backgroundColor: "rgba(255,255,255,0.1)",
