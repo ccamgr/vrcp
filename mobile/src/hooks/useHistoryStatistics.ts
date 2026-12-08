@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSetting } from "@/contexts/SettingContext";
 import axios from "axios";
+import type { TFunction } from "i18next";
 
 export interface WorldRecord {
   worldId: string;
@@ -58,7 +59,10 @@ export function useHistoryStatistics() {
   });
 }
 
-export function historyDuration(ms: number) {
+export function historyDuration(ms: number, t: TFunction) {
   const minutes = Math.floor(ms / 60_000);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return t("historyRecords.duration", {
+    hours: Math.floor(minutes / 60),
+    minutes: minutes % 60,
+  });
 }

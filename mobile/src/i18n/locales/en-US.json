@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "VRCP records",
+    "loading": "Loading records…",
+    "connectDesktop": "Connect to VRCP Desktop to view records.",
+    "empty": "No records.",
+    "lastTogether": "Last together: {{date}}",
+    "together": "Together: {{duration}} · Visits: {{count}}",
+    "recentWorlds": "Recent worlds",
+    "worldVisits": "Visits: {{count}} · {{duration}}",
+    "duration": "{{hours}}h {{minutes}}m",
+    "ranking": "Ranking",
+    "rankingTitle": "Time together · last month"
+  },
   "common": {
     "dateFormats": {
       "date": "yyyy/MM/dd",

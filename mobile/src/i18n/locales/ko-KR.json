@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "VRCP 기록",
+    "loading": "기록을 불러오는 중…",
+    "connectDesktop": "기록을 보려면 VRCP Desktop에 연결하세요.",
+    "empty": "기록이 없습니다.",
+    "lastTogether": "마지막으로 함께한 시간: {{date}}",
+    "together": "함께한 시간: {{duration}} · 횟수: {{count}}회",
+    "recentWorlds": "최근 함께 방문한 월드",
+    "worldVisits": "방문 횟수: {{count}}회 · {{duration}}",
+    "duration": "{{hours}}시간 {{minutes}}분",
+    "ranking": "순위",
+    "rankingTitle": "함께한 시간 · 최근 1개월"
+  },
   "common": {
     "dateFormats": {
       "date": "yyyy년 M월 d일",

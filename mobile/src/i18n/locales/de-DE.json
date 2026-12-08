@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "VRCP-Aufzeichnungen",
+    "loading": "Aufzeichnungen werden geladen…",
+    "connectDesktop": "Verbinde dich mit VRCP Desktop, um Aufzeichnungen anzuzeigen.",
+    "empty": "Keine Aufzeichnungen vorhanden.",
+    "lastTogether": "Zuletzt zusammen: {{date}}",
+    "together": "Gemeinsame Zeit: {{duration}} · Treffen: {{count}}",
+    "recentWorlds": "Zuletzt gemeinsam besuchte Welten",
+    "worldVisits": "Besuche: {{count}} · {{duration}}",
+    "duration": "{{hours}} Std. {{minutes}} Min.",
+    "ranking": "Rangliste",
+    "rankingTitle": "Gemeinsame Zeit · letzter Monat"
+  },
   "common": {
     "dateFormats": {
       "date": "dd.MM.yyyy",

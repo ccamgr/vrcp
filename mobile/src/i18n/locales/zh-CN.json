@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "VRCP 记录",
+    "loading": "正在加载记录…",
+    "connectDesktop": "连接 VRCP Desktop 后即可查看记录。",
+    "empty": "暂无记录。",
+    "lastTogether": "上次相处时间：{{date}}",
+    "together": "相处时长：{{duration}} · 次数：{{count}}次",
+    "recentWorlds": "最近一起访问的世界",
+    "worldVisits": "访问次数：{{count}}次 · {{duration}}",
+    "duration": "{{hours}}小时{{minutes}}分钟",
+    "ranking": "排行榜",
+    "rankingTitle": "相处时长 · 最近一个月"
+  },
   "common": {
     "dateFormats": {
       "date": "yyyy年M月d日",

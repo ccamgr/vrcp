@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "Записи VRCP",
+    "loading": "Загрузка записей…",
+    "connectDesktop": "Подключитесь к VRCP Desktop, чтобы просмотреть записи.",
+    "empty": "Записей нет.",
+    "lastTogether": "Последний раз вместе: {{date}}",
+    "together": "Время вместе: {{duration}} · Встреч: {{count}}",
+    "recentWorlds": "Недавно посещённые вместе миры",
+    "worldVisits": "Посещений: {{count}} · {{duration}}",
+    "duration": "{{hours}} ч {{minutes}} мин",
+    "ranking": "Рейтинг",
+    "rankingTitle": "Время вместе · последний месяц"
+  },
   "common": {
     "dateFormats": {
       "date": "dd.MM.yyyy",

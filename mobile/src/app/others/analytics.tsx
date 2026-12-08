@@ -188,7 +188,7 @@ export default function Analytics() {
                 <Text style={[styles.modeBtnText, viewMode === "calendar" && styles.modeBtnTextActive]}>Calendar</Text>
               </TouchableEx>
               <TouchableEx style={[styles.modeBtn, viewMode === "ranking" && styles.modeBtnActive]} onPress={() => setViewMode("ranking")}>
-                <Text style={[styles.modeBtnText, viewMode === "ranking" && styles.modeBtnTextActive]}>Ranking</Text>
+                <Text style={[styles.modeBtnText, viewMode === "ranking" && styles.modeBtnTextActive]}>{t("historyRecords.ranking")}</Text>
               </TouchableEx>
             </View>
 
@@ -220,10 +220,10 @@ export default function Analytics() {
         <View style={styles.contentArea}>
           {viewMode === "ranking" ? (
             <ScrollView contentContainerStyle={{ padding: spacing.medium, gap: 12 }}>
-              <Text style={{ color: theme.colors.text, fontWeight: "bold" }}>Time together · last month</Text>
-              {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? "Loading records…" : "Connect to VRCP Desktop to view records."}</Text>
-                : statistics.data.ranking.length === 0 ? <Text style={{ color: theme.colors.text }}>No records.</Text>
-                : statistics.data.ranking.map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs)}</Text></TouchableEx>)}
+              <Text style={{ color: theme.colors.text, fontWeight: "bold" }}>{t("historyRecords.rankingTitle")}</Text>
+              {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? t("historyRecords.loading") : t("historyRecords.connectDesktop")}</Text>
+                : statistics.data.ranking.length === 0 ? <Text style={{ color: theme.colors.text }}>{t("historyRecords.empty")}</Text>
+                : statistics.data.ranking.map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs, t)}</Text></TouchableEx>)}
             </ScrollView>
           ) : viewMode === "calendar" ? (
             <HistoryCalendar targetDate={targetDate} getLocalSessions={getLocalSessions} syncRevision={syncRevision} />

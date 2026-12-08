@@ -1,5 +1,18 @@
 {
   "app": "VRCP",
+  "historyRecords": {
+    "title": "VRCPレコード",
+    "loading": "レコードを読み込み中…",
+    "connectDesktop": "レコードを表示するには、VRCP Desktopに接続してください。",
+    "empty": "レコードはありません。",
+    "lastTogether": "最後に一緒にいた日時：{{date}}",
+    "together": "一緒にいた時間：{{duration}} · 回数：{{count}}回",
+    "recentWorlds": "一緒に訪れたワールド",
+    "worldVisits": "訪問回数：{{count}}回 · 滞在時間：{{duration}}",
+    "duration": "{{hours}}時間{{minutes}}分",
+    "ranking": "ランキング",
+    "rankingTitle": "一緒に過ごした時間 · 直近1か月"
+  },
   "common": {
     "dateFormats": {
       "date": "yyyy年M月d日",
