@@ -28,7 +28,7 @@ export default function Analytics() {
   const [sessions, setSessions] = useState<WorldSession[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"list" | "timeline" | "calendar" | "ranking">("list");
-  const statistics = useHistoryStatistics();
+  const statistics = useHistoryStatistics(viewMode === "ranking");
   const [listOrder, setListOrder] = useState<"asc" | "desc">("desc");
   const [syncRevision, setSyncRevision] = useState(0);
 
@@ -223,7 +223,7 @@ export default function Analytics() {
               <Text style={{ color: theme.colors.text, fontWeight: "bold" }}>{t("historyRecords.rankingTitle")}</Text>
               {!statistics.data || statistics.isError ? <Text style={{ color: theme.colors.text }}>{statistics.isFetching ? t("historyRecords.loading") : t("historyRecords.connectDesktop")}</Text>
                 : statistics.data.ranking.length === 0 ? <Text style={{ color: theme.colors.text }}>{t("historyRecords.empty")}</Text>
-                : statistics.data.ranking.map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs, t)}</Text></TouchableEx>)}
+                : statistics.data.ranking.slice(0, 10).map((person, index) => <TouchableEx key={person.userId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => routeToUser(person.userId)}><Text style={{ color: theme.colors.text }}>{index + 1}. {person.name} · {historyDuration(person.durationMs, t)}</Text></TouchableEx>)}
             </ScrollView>
           ) : viewMode === "calendar" ? (
             <HistoryCalendar targetDate={targetDate} getLocalSessions={getLocalSessions} syncRevision={syncRevision} />

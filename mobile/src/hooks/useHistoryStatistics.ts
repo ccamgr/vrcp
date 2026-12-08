@@ -39,13 +39,13 @@ export function monthAgo(now: Date): number {
   return result.getTime();
 }
 
-export function useHistoryStatistics() {
+export function useHistoryStatistics(enabled = true) {
   const { user } = useAuth();
   const { settings } = useSetting();
   const url = settings.otherOptions_desktopAppURL;
   return useQuery({
     queryKey: ["vrc", "history-statistics", url, user?.id],
-    enabled: !!url && !!user?.id,
+    enabled: enabled && !!url && !!user?.id,
     staleTime: 60_000,
     retry: false,
     queryFn: async () => {
