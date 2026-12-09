@@ -67,6 +67,7 @@ export const useFriends = () => {
   // 4. 元の query オブジェクトに自作メソッドをマージして返す
   return {
     ...query, // data, isLoading, error などはそのまま使える
+    error: query.error ?? currentUserReq.error,
     isLoading: query.isLoading || currentUserReq.isLoading,
     refresh,
     setFriends,

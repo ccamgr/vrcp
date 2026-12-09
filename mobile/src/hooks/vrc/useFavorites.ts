@@ -52,6 +52,7 @@ export const useFavorites = () => {
 
   return {
     ...query,
+    error: query.error ?? limitsReq.error,
     isLoading: query.isLoading || limitsReq.isLoading,
     refresh,
     setFavorites,

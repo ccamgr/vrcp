@@ -32,7 +32,6 @@ export const vrcQueryKeys = {
     ["vrc", accountId, "favoriteLimits"] as const,
   favAvatars: (accountId: string) => ["vrc", accountId, "favAvatars"] as const,
   favWorlds: (accountId: string) => ["vrc", accountId, "favWorlds"] as const,
-  favFriends: (accountId: string) => ["vrc", accountId, "favFriends"] as const,
   notifications: (accountId: string) =>
     ["vrc", accountId, "notifications"] as const,
   mutualFriends: (accountId: string, userId: string) =>

@@ -29,6 +29,7 @@ import { useFavorites } from "@/hooks/vrc/useFavorites";
 import { useFriends } from "@/hooks/vrc/useFriends";
 import { useFavAvatars } from "@/hooks/vrc/useFavAvatars";
 import { useFavFriends } from "@/hooks/vrc/useFavFriends";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 
 export default function Favorites() {
   const vrc = useVRChat();
@@ -144,17 +145,20 @@ export default function Favorites() {
     );
   };
   const FriendsTab = () => {
-    const { data: favorites, isLoading: isLoadingFavorites } = useFavorites();
+    const { data: favorites } = useFavorites();
     const {
       data: favFriends,
       refetch,
       isLoading: isLoadingFriends,
+      error: friendsError,
     } = useFavFriends();
     const [selectedGroup, setSelectedGroup] = useState<FavoriteGroup | null>(
       null,
     );
-    const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-    const isLoading = isLoadingFavorites || isLoadingFriends;
+    const { isRefreshing, onRefresh } = usePullToRefresh(refetch, (error) =>
+      showToast("error", "Error refreshing favorite friends", extractErrMsg(error)),
+    );
+    const isLoading = isLoadingFriends;
 
     const favFriendMap = useMemo(
       () =>
@@ -179,19 +183,6 @@ export default function Favorites() {
     useEffect(() => {
       setSelectedGroup(favoriteGroupsMap.friends[0] || null);
     }, [favoriteGroupsMap.friends]);
-
-    const refresh = () => {
-      setIsRefreshing(true);
-      refetch()
-        .catch((e) =>
-          showToast(
-            "error",
-            "Error refreshing favorite friends",
-            extractErrMsg(e),
-          ),
-        )
-        .finally(() => setIsRefreshing(false));
-    };
 
     return (
       <View style={{ flex: 1 }}>
@@ -218,7 +209,12 @@ export default function Favorites() {
               />
             )}
             numColumns={2}
-            onRefresh={refresh}
+            onRefresh={onRefresh}
+            ListEmptyComponent={friendsError && !isLoading ? (
+              <Text style={{ color: theme.colors.text }}>
+                {t("common.message.failed_to_fetch", { item: t("pages.friends.tabLabel_favorites") })}
+              </Text>
+            ) : null}
             refreshing={isRefreshing}
             contentContainerStyle={styles.scrollContentContainer}
           />

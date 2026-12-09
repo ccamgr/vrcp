@@ -86,7 +86,7 @@ const FavoriteFriendsTab = memo(function FavoriteFriendsTab() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { data: favFriends, refetch, isLoading } = useFavFriends();
+  const { data: favFriends, refetch, isLoading, error } = useFavFriends();
   const { isRefreshing, onRefresh } = usePullToRefresh(refetch, (error) =>
     showToast("error", "Error refreshing friends", extractErrMsg(error)),
   );
@@ -163,6 +163,11 @@ const FavoriteFriendsTab = memo(function FavoriteFriendsTab() {
         keyExtractor={(item) => item.id}
         renderSectionHeader={renderSecHeader}
         renderItem={renderItem}
+        ListEmptyComponent={error && !isLoading ? (
+          <Text style={{ color: theme.colors.text }}>
+            {t("common.message.failed_to_fetch", { item: t("pages.friends.tabLabel_favorites") })}
+          </Text>
+        ) : null}
         refreshing={isRefreshing}
         onRefresh={onRefresh}
       />
