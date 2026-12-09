@@ -38,6 +38,8 @@
       "dateTimeRange_diffDay": "{{start, yyyy년 M월 d일 HH:mm}} ~ {{end, yyyy년 M월 d일 HH:mm}}"
     },
     "message": {
+      "detail_unavailable": "정보를 가져올 수 없습니다. 삭제되었거나 현재 접근할 수 없을 수 있습니다.",
+      "retry": "다시 시도",
       "loading": "로딩 중...",
       "failed_to_fetch": "{{item}}을(를) 불러오는 데 실패했습니다．",
       "failed_to_update": "{{item}} 업데이트에 실패했습니다．",

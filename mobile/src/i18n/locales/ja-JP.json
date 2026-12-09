@@ -38,6 +38,8 @@
       "timeRange": "{{start, HH:mm}} ~ {{end, HH:mm}}"
     },
     "message": {
+      "detail_unavailable": "情報を取得できません。削除されているか、現在アクセスできない可能性があります。",
+      "retry": "再試行",
       "loading": "読み込み中...",
       "failed_to_fetch": "{{item}}の取得に失敗しました。",
       "failed_to_update": "{{item}}の更新に失敗しました。",

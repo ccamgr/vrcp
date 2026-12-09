@@ -2,16 +2,16 @@ import GenericScreen from "@/components/layout/GenericScreen";
 import DetailItemContainer from "@/components/features/DetailItemContainer";
 import CardViewAvatarDetail from "@/components/view/item-CardView/detail/CardViewAvatarDetail";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
+import DetailUnavailable from "@/components/view/DetailUnavailable";
 import {
   fontSize,
   navigationBarHeight,
   radius,
   spacing,
 } from "@/configs/styles";
-import { extractErrMsg } from "@/lib/utils";
 import { useTheme } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router/build/hooks";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { routeToUser } from "@/lib/route";
 import UserOrGroupChip from "@/components/view/chip-badge/UserOrGroupChip";
@@ -23,7 +23,6 @@ import ChangeFavoriteModal from "@/components/modals/ChangeFavoriteModal";
 import { RefreshControl } from "react-native-gesture-handler";
 import JsonDataModal from "@/components/modals/JsonDataModal";
 import ChangeAvatarModal from "@/components/modals/ChangeAvatarModal";
-import { useToast } from "@/contexts/ToastContext";
 import { useTranslation } from "react-i18next";
 import { TouchableEx } from "@/components/CustomElements";
 import { useSetting } from "@/contexts/SettingContext";
@@ -36,7 +35,6 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 
 export default function AvatarDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { showToast } = useToast();
   const enableJsonViewer = useSetting().settings.otherOptions_enableJsonViewer;
   const theme = useTheme();
   const { t } = useTranslation();
@@ -47,19 +45,13 @@ export default function AvatarDetail() {
 
   const { data: favorites, refetch: refetchFavorites } = useFavorites();
   const { data: currentUser, refetch: refetchCurrentUser } = useCurrentUser();
-  const { data: avatar, refetch, error, errorUpdatedAt } = useAvatar(id, true);
+  const { data: avatar, refetch, isError, isFetching } = useAvatar(id, true);
   const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   const { data: author } = useUser(avatar?.authorId);
 
   const isFavorite = favorites?.some(
     (fav) => fav.favoriteId === id && fav.type === "avatar",
   );
-
-  useEffect(() => {
-    if (errorUpdatedAt && error) {
-      showToast("error", t("common.message.failed_to_fetch", { item: t("pages.detail_avatar.label") }), extractErrMsg(error));
-    }
-  }, [error, errorUpdatedAt, showToast, t]);
 
   const isCurrentAvatar = currentUser?.currentAvatar === avatar?.id;
 
@@ -155,6 +147,8 @@ export default function AvatarDetail() {
             </DetailItemContainer>
           </ScrollView>
         </View>
+      ) : isError && !isFetching ? (
+        <DetailUnavailable onRetry={() => void refetch()} />
       ) : (
         <LoadingIndicator absolute />
       )}

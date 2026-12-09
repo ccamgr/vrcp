@@ -38,6 +38,8 @@
       "dateTimeRange_diffDay": "{{start, dd/MM/yyyy HH:mm}} ~ {{end, dd/MM/yyyy HH:mm}}"
     },
     "message": {
+      "detail_unavailable": "This information could not be retrieved. It may have been deleted or may be unavailable right now.",
+      "retry": "Try again",
       "loading": "Loading...",
       "failed_to_fetch": "failed to fetch {{item}}.",
       "failed_to_update": "failed to update {{item}}.",

@@ -38,6 +38,8 @@
       "timeRange": "{{start, HH:mm}} ~ {{end, HH:mm}}"
     },
     "message": {
+      "detail_unavailable": "无法获取信息。内容可能已被删除，或目前无法访问。",
+      "retry": "重试",
       "loading": "加载中...",
       "failed_to_fetch": "获取{{item}}失败．",
       "failed_to_update": "更新{{item}}失败．",

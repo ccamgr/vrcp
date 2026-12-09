@@ -38,6 +38,8 @@
       "dateTimeRange_diffDay": "{{start, dd.MM.yyyy HH:mm}} ~ {{end, dd.MM.yyyy HH:mm}}"
     },
     "message": {
+      "detail_unavailable": "Не удалось получить информацию. Возможно, она удалена или сейчас недоступна.",
+      "retry": "Повторить",
       "loading": "Загрузка...",
       "failed_to_fetch": "Не удалось загрузить {{item}}.",
       "failed_to_update": "Не удалось обновить {{item}}.",

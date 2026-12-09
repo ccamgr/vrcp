@@ -5,6 +5,7 @@ import TagChips from "@/components/view/chip-badge/TagChips";
 import CardViewWorldDetail from "@/components/view/item-CardView/detail/CardViewWorldDetail";
 import ListViewInstance from "@/components/view/item-ListView/ListViewInstance";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
+import DetailUnavailable from "@/components/view/DetailUnavailable";
 import SelectGroupButton from "@/components/view/SelectGroupButton";
 import {
   fontSize,
@@ -12,7 +13,6 @@ import {
   radius,
   spacing,
 } from "@/configs/styles";
-import { extractErrMsg } from "@/lib/utils";
 import {
   getAuthorTags,
   getPlatform,
@@ -23,7 +23,7 @@ import {
 import { InstanceRegion, InstanceType } from "@/generated/vrcapi";
 import { useTheme } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router/build/hooks";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
 import UserOrGroupChip from "@/components/view/chip-badge/UserOrGroupChip";
 import { routeToInstance, routeToSearch, routeToUser } from "@/lib/route";
@@ -31,7 +31,6 @@ import { MenuItem } from "@/components/layout/type";
 import ChangeFavoriteModal from "@/components/modals/ChangeFavoriteModal";
 import { RefreshControl } from "react-native-gesture-handler";
 import JsonDataModal from "@/components/modals/JsonDataModal";
-import { useToast } from "@/contexts/ToastContext";
 import { useTranslation } from "react-i18next";
 import { TouchableEx } from "@/components/CustomElements";
 import { useSetting } from "@/contexts/SettingContext";
@@ -47,11 +46,10 @@ export default function WorldDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const enableJsonViewer = useSetting().settings.otherOptions_enableJsonViewer;
   const { t } = useTranslation();
-  const { showToast } = useToast();
   const theme = useTheme();
   const [mode, setMode] = useState<"info" | "instance">("info");
 
-  const { data: world, refetch, error, errorUpdatedAt } = useWorld(id, true);
+  const { data: world, refetch, isError, isFetching } = useWorld(id, true);
   const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   const { data: author } = useUser(world?.id ? world.authorId : undefined);
   const { data: favorites, refetch: refetchFavorites } = useFavorites();
@@ -72,12 +70,6 @@ export default function WorldDetail() {
       InstanceRegion.Us,
     );
   }, [createAndInviteMyself, world]);
-
-  useEffect(() => {
-    if (errorUpdatedAt && error) {
-      showToast("error", t("common.message.failed_to_fetch", { item: t("pages.detail_world.label") }), extractErrMsg(error));
-    }
-  }, [error, errorUpdatedAt, showToast, t]);
 
   const formatAndSortInstances = (
     instances: any[][] | undefined,
@@ -283,6 +275,8 @@ export default function WorldDetail() {
             />
           )}
         </View>
+      ) : isError && !isFetching ? (
+        <DetailUnavailable onRetry={() => void refetch()} />
       ) : (
         <LoadingIndicator absolute />
       )}

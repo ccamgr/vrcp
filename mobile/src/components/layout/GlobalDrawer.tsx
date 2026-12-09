@@ -1,5 +1,5 @@
 import { spacing } from "@/configs/styles";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import IconSymbol from "../view/icon-components/IconView";
 import { TouchableEx } from "../CustomElements";
 import { Text } from "@react-navigation/elements";
@@ -7,6 +7,7 @@ import { useTheme } from "@react-navigation/native";
 import { MenuItem } from "./type";
 import { Drawer } from "react-native-drawer-layout";
 import { useAppMenu } from "@/contexts/AppMenuContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GlobalDrawer = ({ children }: { children: React.ReactNode }) => {
   const theme = useTheme();
@@ -36,8 +37,12 @@ const DrawerContent = ({
   setOpenMenu: (open: boolean) => void;
 }) => {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <View>
+    <ScrollView
+      style={styles.drawerContent}
+      contentContainerStyle={{ paddingBottom: insets.bottom + spacing.large }}
+    >
       {/* margin & close button */}
       <View style={styles.drawerHeader}>
         <TouchableEx
@@ -95,7 +100,7 @@ const DrawerContent = ({
           </TouchableEx>
         );
       })}
-    </View>
+    </ScrollView>
   );
 };
 
@@ -111,6 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "flex-end",
   },
+  drawerContent: { flex: 1 },
   closeButton: {
     padding: spacing.medium,
   },
