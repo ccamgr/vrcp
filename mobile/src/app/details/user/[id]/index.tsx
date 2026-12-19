@@ -167,7 +167,7 @@ export default function UserDetail() {
             iId: res.data.instanceId,
             image: res.data.world?.thumbnailImageUrl,
             baseInfo: `${res.data.world?.name}`,
-            instType: `${getInstanceType(res.data.type)} #${res.data.name}${res.data.displayName ? ` (${res.data.displayName})` : ""}`,
+            instType: `${getInstanceType(res.data.type, res.data.groupAccessType, res.data.accessType, res.data.canRequestInvite)} #${res.data.name}${res.data.displayName ? ` (${res.data.displayName})` : ""}`,
             capacity: `${res.data.userCount}/${res.data.capacity}`,
           });
         }
@@ -328,6 +328,7 @@ export default function UserDetail() {
           {isRefreshing && <LoadingIndicator absolute overlayOnly />}
           <CardViewUserDetail
             user={displayUser}
+            profile={publicProfile}
             onPress={() =>
               user &&
               setPreview({

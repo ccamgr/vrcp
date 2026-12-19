@@ -124,6 +124,28 @@ const FriendLocationFilterModal = ({
               }}
             />
           </View>
+          <View style={styles.sectionGap}>
+            <View style={[styles.row, styles.lastRow]}>
+              <Text style={[styles.label, { color: theme.colors.text }]}>
+                {t(
+                  "pages.setting_appearance.innerModals.friendLocationFilter.option_unlocatable",
+                )}
+              </Text>
+              <Switch
+                value={selectedFilter.showUnlocatableFriends !== false}
+                onValueChange={(value) =>
+                  setSelectedFilter((current) => ({
+                    ...current,
+                    showUnlocatableFriends: value,
+                  }))
+                }
+                trackColor={{
+                  false: theme.colors.border,
+                  true: theme.colors.primary,
+                }}
+              />
+            </View>
+          </View>
         </View>
       )}
     </GenericModal>
@@ -147,6 +169,12 @@ const styles = StyleSheet.create({
   label: {
     flex: 1,
     paddingRight: spacing.medium,
+  },
+  sectionGap: {
+    paddingTop: spacing.small,
+  },
+  lastRow: {
+    borderBottomWidth: 0,
   },
 });
 

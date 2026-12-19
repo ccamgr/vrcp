@@ -130,6 +130,10 @@
       "itemLabel_desktopapp": "デスクトップアプリ"
     },
     "setting_appearance": {
+      "groupLabel_user": "ユーザー",
+      "itemLabel_displayFormat": "表示形式",
+      "itemDescription_displayFormat": "ユーザー詳細の表示内容を設定します。",
+      "itemLabel_profileTheme": "プロフィールテーマを表示",
       "label": "表示設定",
       "groupLabel_app": "アプリ",
       "itemLabel_theme": "テーマ",
@@ -158,6 +162,7 @@
         "friendColor": {},
         "favoriteFriendsColors": {},
         "friendLocationFilter": {
+          "option_unlocatable": "居場所が非公開・不明なフレンドを表示",
           "title": "フレンドの表示対象",
           "option_nonFavorite": "お気に入り外のフレンド",
           "button_apply": "適用"

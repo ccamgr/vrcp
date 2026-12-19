@@ -11,6 +11,7 @@ import CardViewColumnsModal, {
   getIconName as getIconNameCV,
 } from "@/components/features/settings/appearance_innermodals/CardViewColumnsModal";
 import FriendLocationFilterModal from "@/components/features/settings/appearance_innermodals/FriendLocationFilterModal";
+import UserDisplayFormatModal from "@/components/features/settings/appearance_innermodals/UserDisplayFormatModal";
 import GenericModal from "@/components/layout/GenericModal";
 import GenericScreen from "@/components/layout/GenericScreen";
 import IconSymbol from "@/components/view/icon-components/IconView";
@@ -35,6 +36,7 @@ export default function AppearanceSettings() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { settings, saveSettings } = useSetting();
+  const [userDisplayFormatOpen, setUserDisplayFormatOpen] = useState(false);
 
   const [colorSchemaModal, setColorSchemaModal] = useState<
     InnerModalOption<typeof settings.uiOptions_colorSchema>
@@ -152,6 +154,17 @@ export default function AppearanceSettings() {
       ],
     },
     {
+      title: t("pages.setting_appearance.groupLabel_user"),
+      items: [
+        {
+          icon: "account",
+          title: t("pages.setting_appearance.itemLabel_displayFormat"),
+          description: t("pages.setting_appearance.itemDescription_displayFormat"),
+          onPress: () => setUserDisplayFormatOpen(true),
+        },
+      ],
+    },
+    {
       title: t("pages.setting_appearance.groupLabel_friends"),
       items: [
         {
@@ -233,6 +246,13 @@ export default function AppearanceSettings() {
       <SettingItemList contents={listContents} />
 
       {/* inner Modals for each setting Items */}
+
+      <UserDisplayFormatModal
+        open={userDisplayFormatOpen}
+        setOpen={setUserDisplayFormatOpen}
+        value={settings.uiOptions_showProfileTheme}
+        onChange={(value) => void saveSettings({ uiOptions_showProfileTheme: value })}
+      />
 
       <ThemeModal
         open={colorSchemaModal.open}

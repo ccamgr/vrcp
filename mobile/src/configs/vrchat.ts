@@ -16,6 +16,8 @@ export const vrcTexts = {
   instanceType: {
     offline: "Offline",
     private: "Private",
+    invite: "Invite",
+    invite_plus: "Invite+",
     friends_plus: "Friends+",
     friends: "Friends",
     public: "Public",

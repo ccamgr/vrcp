@@ -3,6 +3,7 @@ import { Favorite, LimitedUserFriend } from "@/generated/vrcapi";
 export type FriendLocationFilter = {
   enabledFavoriteGroups: Record<string, boolean>;
   includeNonFavorite: boolean;
+  showUnlocatableFriends?: boolean;
 };
 
 export const isFavoriteGroupEnabled = (

@@ -130,6 +130,10 @@
       "itemLabel_development": "개발자"
     },
     "setting_appearance": {
+      "groupLabel_user": "사용자",
+      "itemLabel_displayFormat": "표시 형식",
+      "itemDescription_displayFormat": "사용자 상세에 표시할 내용을 설정합니다.",
+      "itemLabel_profileTheme": "프로필 테마 표시",
       "label": "표시 설정",
       "groupLabel_app": "앱",
       "itemLabel_theme": "테마",
@@ -158,6 +162,7 @@
         "friendColor": {},
         "favoriteFriendsColors": {},
         "friendLocationFilter": {
+          "option_unlocatable": "위치가 비공개이거나 알 수 없는 친구 표시",
           "title": "표시할 친구",
           "option_nonFavorite": "즐겨찾지 않은 친구",
           "button_apply": "적용"

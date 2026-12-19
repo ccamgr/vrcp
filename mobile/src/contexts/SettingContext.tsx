@@ -12,6 +12,7 @@ export interface Setting {
   uiOptions_homeTabSeparatePos: number;
   uiOptions_cardViewColumns: number;
   uiOptions_colorSchema: "light" | "dark" | "system";
+  uiOptions_showProfileTheme: boolean;
   uiOptions_friendColor: string;
   uiOptions_favoriteFriendsColors: { [friendId: string]: string };
   uiOptions_homeFriendLocationFilter: FriendLocationFilter;
@@ -36,15 +37,18 @@ const defaultSettings: Setting = {
   uiOptions_homeTabSeparatePos: 30,
   uiOptions_cardViewColumns: 2,
   uiOptions_colorSchema: "system",
+  uiOptions_showProfileTheme: false,
   uiOptions_friendColor: vrcColors.friend,
   uiOptions_favoriteFriendsColors: {},
   uiOptions_homeFriendLocationFilter: {
     enabledFavoriteGroups: {},
     includeNonFavorite: false,
+    showUnlocatableFriends: true,
   },
   uiOptions_friendLocationsFilter: {
     enabledFavoriteGroups: {},
     includeNonFavorite: true,
+    showUnlocatableFriends: true,
   },
   notificationOptions_usePushNotification: false,
   notificationOptions_allowedNotificationTypes: [],

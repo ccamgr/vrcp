@@ -130,6 +130,10 @@
       "itemLabel_development": "Разработчик"
     },
     "setting_appearance": {
+      "groupLabel_user": "Пользователи",
+      "itemLabel_displayFormat": "Формат отображения",
+      "itemDescription_displayFormat": "Настройте содержимое страницы пользователя.",
+      "itemLabel_profileTheme": "Показывать темы профилей",
       "label": "Внешний вид",
       "groupLabel_app": "Приложение",
       "itemLabel_theme": "Тема",
@@ -158,6 +162,7 @@
         "friendColor": {},
         "favoriteFriendsColors": {},
         "friendLocationFilter": {
+          "option_unlocatable": "Показывать друзей со скрытым или неизвестным местоположением",
           "title": "Отображаемые друзья",
           "option_nonFavorite": "Неизбранные друзья",
           "button_apply": "Применить"

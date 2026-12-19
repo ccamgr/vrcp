@@ -130,6 +130,10 @@
       "itemLabel_development": "Entwickler"
     },
     "setting_appearance": {
+      "groupLabel_user": "Benutzer",
+      "itemLabel_displayFormat": "Anzeigeformat",
+      "itemDescription_displayFormat": "Lege fest, was in den Benutzerdetails angezeigt wird.",
+      "itemLabel_profileTheme": "Profilthemen anzeigen",
       "label": "Darstellung",
       "groupLabel_app": "App",
       "itemLabel_theme": "Design",
@@ -158,6 +162,7 @@
         "friendColor": {},
         "favoriteFriendsColors": {},
         "friendLocationFilter": {
+          "option_unlocatable": "Freunde mit privatem oder unbekanntem Aufenthaltsort anzeigen",
           "title": "Sichtbare Freunde",
           "option_nonFavorite": "Nicht favorisierte Freunde",
           "button_apply": "Anwenden"

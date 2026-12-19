@@ -20,6 +20,7 @@ interface Props<T> {
   [key: string]: any;
   ImageStyle?: any;
   FooterStyle?: any;
+  FooterBackground?: React.ReactNode;
   TitleStyle?: any;
 }
 
@@ -31,6 +32,7 @@ const BaseCardView = <T,>({
   title,
   numberOfLines = 1,
   OverlapComponents,
+  FooterBackground,
   ...rest
 }: Props<T>) => {
   const theme = useTheme();
@@ -61,6 +63,7 @@ const BaseCardView = <T,>({
             { backgroundColor: theme.colors.card },
           ]}
         >
+          {FooterBackground}
           <Text
             style={[styles.title, rest.TitleStyle]}
             numberOfLines={numberOfLines}

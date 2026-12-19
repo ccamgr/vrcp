@@ -40,6 +40,8 @@ const extractTitle = (data: InstanceLike, world?: any) => {
     const instType = getInstanceType(
       parsedInstance.type,
       parsedInstance.groupAccessType,
+      data.accessType,
+      data.canRequestInvite,
     );
     const displayName = data.displayName ? ` (${data.displayName})` : "";
     return `${instType} #${parsedInstance.name}${displayName}\n${worldName}`;

@@ -187,9 +187,11 @@ const FriendLocationArea = memo(function FriendLocationArea({
     );
     return {
       instances: result.instances,
-      unlocatableFriends: result.unlocatableFriends.filter(
-        (friend) => favoriteIds.has(friend.id) && friend.status !== "offline",
-      ),
+      unlocatableFriends: settings.uiOptions_homeFriendLocationFilter.showUnlocatableFriends === false
+        ? []
+        : result.unlocatableFriends.filter(
+            (friend) => favoriteIds.has(friend.id) && friend.status !== "offline",
+          ),
     };
   }, [
     currentLocation,

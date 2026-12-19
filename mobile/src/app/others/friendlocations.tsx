@@ -142,14 +142,26 @@ export default function FriendLocations() {
         renderItem: renderInstItem,
         keyExtractor: (_, index) => `friend-instance-chunk-${index}`,
       },
-      {
-        title: t("pages.friendlocations.sectionLabel_private"),
-        data: chunkUnlocatableFriends,
-        renderItem: renderUnlocItem,
-        keyExtractor: (_, index) => `private-friend-chunk-${index}`,
-      },
+      ...(settings.uiOptions_friendLocationsFilter.showUnlocatableFriends !==
+      false
+        ? [
+            {
+              title: t("pages.friendlocations.sectionLabel_private"),
+              data: chunkUnlocatableFriends,
+              renderItem: renderUnlocItem,
+            keyExtractor: (_: LimitedUserFriend[], index: number) => `private-friend-chunk-${index}`,
+            },
+          ]
+        : []),
     ],
-    [chunkInstances, chunkUnlocatableFriends],
+    [
+      chunkInstances,
+      chunkUnlocatableFriends,
+      settings.uiOptions_friendLocationsFilter.showUnlocatableFriends,
+      t,
+      renderInstItem,
+      renderUnlocItem,
+    ],
   );
 
   return (

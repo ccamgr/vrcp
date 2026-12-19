@@ -296,11 +296,27 @@ export function parseInstanceId(instanceId: string | undefined):
 export function getInstanceType(
   type: InstanceType,
   groupAccessType?: GroupAccessType,
+  accessType?: string,
+  canRequestInvite?: boolean,
 ) {
+  switch (accessType) {
+    case "public": return vrcTexts.instanceType.public;
+    case "friends": return vrcTexts.instanceType.friends;
+    case "friendsPlus": return vrcTexts.instanceType.friends_plus;
+    case "invite": return vrcTexts.instanceType.invite;
+    case "invitePlus": return vrcTexts.instanceType.invite_plus;
+    case "group": return vrcTexts.instanceType.group;
+    case "groupPlus": return vrcTexts.instanceType.group_plus;
+    case "groupPublic": return vrcTexts.instanceType.group_public;
+  }
   if (type === "public") return vrcTexts.instanceType.public;
   if (type === "hidden") return vrcTexts.instanceType.friends_plus;
   if (type === "friends") return vrcTexts.instanceType.friends;
-  if (type === "private") return vrcTexts.instanceType.private; // Invite or Invite+
+  if (type === "private") {
+    if (canRequestInvite === true) return vrcTexts.instanceType.invite_plus;
+    if (canRequestInvite === false) return vrcTexts.instanceType.invite;
+    return vrcTexts.instanceType.private;
+  }
   if (type === "group") {
     // GroupOnly or Group+ or GroupPublic
     if (groupAccessType === "members") return vrcTexts.instanceType.group;
@@ -415,6 +431,10 @@ export function getPlatform(data: AvatarLike | WorldLike): {
         platform: "ios",
         avatarPerformance: data.performance.ios,
       });
+  } else if ("supportedPlatforms" in data && Array.isArray(data.supportedPlatforms)) {
+    for (const platform of ["standalonewindows", "android", "ios"]) {
+      if (data.supportedPlatforms.includes(platform)) platforms.push({ platform });
+    }
   } else if ("unityPackages" in data) {
     // World
     if (data.unityPackages?.some((pkg) => pkg.platform == "standalonewindows"))

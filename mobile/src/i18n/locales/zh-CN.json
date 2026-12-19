@@ -130,6 +130,10 @@
       "itemLabel_desktopapp": "桌面应用"
     },
     "setting_appearance": {
+      "groupLabel_user": "用户",
+      "itemLabel_displayFormat": "显示形式",
+      "itemDescription_displayFormat": "设置用户详情中显示的内容。",
+      "itemLabel_profileTheme": "显示个人资料主题",
       "label": "外观设置",
       "groupLabel_app": "应用",
       "itemLabel_theme": "主题",
@@ -158,6 +162,7 @@
         "friendColor": {},
         "favoriteFriendsColors": {},
         "friendLocationFilter": {
+          "option_unlocatable": "显示位置私密或未知的好友",
           "title": "显示的好友",
           "option_nonFavorite": "未收藏的好友",
           "button_apply": "应用"

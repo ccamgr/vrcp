@@ -12,7 +12,7 @@ interface Props {
   [key: string]: any;
 }
 const extractTitle = (data: InstanceLike) =>
-  `${getInstanceType(data.type, data.groupAccessType)}  #${data.name}`;
+  `${getInstanceType(data.type, data.groupAccessType, data.accessType, data.canRequestInvite)}  #${data.name}`;
 const extractSubtitles = (data: InstanceLike) => {
   const count = data.userCount ?? data.n_users;
   return [

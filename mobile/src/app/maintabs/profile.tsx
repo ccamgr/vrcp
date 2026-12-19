@@ -158,6 +158,7 @@ export default function Profile() {
           {isRefreshing && <LoadingIndicator absolute overlayOnly />}
           <CardViewUserDetail
             user={profileUser}
+            profile={publicProfile}
             style={[styles.cardView]}
             onPress={() =>
               currentUser &&
@@ -195,7 +196,7 @@ export default function Profile() {
                     <View style={styles.detailItemContent}>
                       <Text numberOfLines={1} style={{ color: theme.colors.text }}>{instance.data.world?.name}</Text>
                       <Text numberOfLines={1} style={{ color: theme.colors.text }}>
-                        {`${getInstanceType(instance.data.type)} #${instance.data.name}${instance.data.displayName ? ` (${instance.data.displayName})` : ""}`}
+                        {`${getInstanceType(instance.data.type, instance.data.groupAccessType, instance.data.accessType, instance.data.canRequestInvite)} #${instance.data.name}${instance.data.displayName ? ` (${instance.data.displayName})` : ""}`}
                       </Text>
                       <Text style={{ color: theme.colors.text }}>{`${instance.data.userCount}/${instance.data.capacity}`}</Text>
                     </View>
