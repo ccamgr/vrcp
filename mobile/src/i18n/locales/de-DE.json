@@ -408,6 +408,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "Boop senden",
+      "default": "Standard",
+      "custom": "Benutzerdefiniert",
+      "no_emoji": "Kein Emoji",
+      "custom_emoji": "Benutzerdefiniertes Emoji",
+      "empty": "Keine benutzerdefinierten Emojis",
+      "load_failed": "Emojis konnten nicht geladen werden",
+      "cancel": "Abbrechen",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "success": "Boop gesendet",
+      "failed": "Boop konnte nicht gesendet werden"
+    },
     "calendar": {
       "show_followed": "Nur gefolgte Events",
       "load_failed": "Kalender-Events konnten nicht geladen werden"

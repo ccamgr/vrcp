@@ -408,6 +408,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "傳送 Boop",
+      "default": "預設",
+      "custom": "自訂",
+      "no_emoji": "不使用表情",
+      "custom_emoji": "自訂表情",
+      "empty": "沒有自訂表情",
+      "load_failed": "無法載入表情",
+      "cancel": "取消",
+      "send": "傳送",
+      "sending": "傳送中…",
+      "success": "Boop 已傳送",
+      "failed": "無法傳送 Boop"
+    },
     "calendar": {
       "show_followed": "僅顯示已追蹤的活動",
       "load_failed": "無法載入行事曆活動"

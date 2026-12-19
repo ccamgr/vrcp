@@ -408,6 +408,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "发送 Boop",
+      "default": "默认",
+      "custom": "自定义",
+      "no_emoji": "不使用表情",
+      "custom_emoji": "自定义表情",
+      "empty": "没有自定义表情",
+      "load_failed": "无法加载表情",
+      "cancel": "取消",
+      "send": "发送",
+      "sending": "发送中…",
+      "success": "Boop 已发送",
+      "failed": "无法发送 Boop"
+    },
     "calendar": {
       "show_followed": "仅显示已关注的活动",
       "load_failed": "无法加载日历活动"

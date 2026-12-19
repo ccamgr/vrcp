@@ -418,6 +418,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "つっつく",
+      "default": "標準",
+      "custom": "カスタム",
+      "no_emoji": "絵文字なし",
+      "custom_emoji": "カスタム絵文字",
+      "empty": "カスタム絵文字はありません",
+      "load_failed": "絵文字を取得できませんでした",
+      "cancel": "キャンセル",
+      "send": "送信",
+      "sending": "送信中…",
+      "success": "つっつきを送信しました",
+      "failed": "つっつきを送信できませんでした"
+    },
     "calendar": {
       "show_followed": "フォロー中のイベントのみ",
       "load_failed": "カレンダーイベントの読み込みに失敗しました"

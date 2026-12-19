@@ -55,6 +55,7 @@ import { useUserInvite } from "@/hooks/useUserInvite";
 import { useSelfInvite } from "@/hooks/useSelfInvite";
 import GenericDialog from "@/components/layout/GenericDialog";
 import HistoryRecord from "@/components/features/HistoryRecord";
+import BoopModal from "@/components/modals/BoopModal";
 
 export default function UserDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,6 +76,7 @@ export default function UserDetail() {
 
   const [preview, setPreview] = useState({ imageUrl: "", open: false });
 
+  const [openBoop, setOpenBoop] = useState(false);
   const [openJson, setOpenJson] = useState(false);
   const [openChangeNote, setOpenChangeNote] = useState(false);
   const [openChangeFriend, setOpenChangeFriend] = useState(false);
@@ -260,6 +262,12 @@ export default function UserDetail() {
         hidden: freReqStatus !== "completed",
       },
       {
+        icon: "gesture-tap",
+        title: t("features.boop.title"),
+        onPress: () => setOpenBoop(true),
+        hidden: freReqStatus !== "completed" || isOwnProfile,
+      },
+      {
         type: "divider",
       },
       {
@@ -301,6 +309,7 @@ export default function UserDetail() {
       freReqStatus,
       id,
       isFavorite,
+      isOwnProfile,
       locationInfo,
       isSending,
       confirmRequestOrInvite,
@@ -467,6 +476,12 @@ export default function UserDetail() {
       )}
 
       {/* dialog and modals */}
+      <BoopModal
+        open={openBoop && freReqStatus === "completed" && !isOwnProfile}
+        onClose={() => setOpenBoop(false)}
+        userId={id}
+        hasVrcPlus={currentUser?.tags?.includes("system_supporter") ?? false}
+      />
       <JsonDataModal open={openJson} setOpen={setOpenJson} data={user} />
       <ImagePreview
         imageUrls={[preview.imageUrl]}

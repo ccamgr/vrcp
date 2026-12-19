@@ -408,6 +408,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "콕 찌르기",
+      "default": "기본",
+      "custom": "커스텀",
+      "no_emoji": "이모지 없음",
+      "custom_emoji": "커스텀 이모지",
+      "empty": "커스텀 이모지가 없습니다",
+      "load_failed": "이모지를 불러오지 못했습니다",
+      "cancel": "취소",
+      "send": "보내기",
+      "sending": "보내는 중…",
+      "success": "콕 찌르기를 보냈습니다",
+      "failed": "콕 찌르기를 보내지 못했습니다"
+    },
     "calendar": {
       "show_followed": "팔로우한 이벤트만",
       "load_failed": "캘린더 이벤트를 불러오지 못했습니다"

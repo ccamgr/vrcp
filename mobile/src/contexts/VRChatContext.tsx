@@ -5,6 +5,7 @@ import {
   Configuration,
   FavoritesApi,
   FriendsApi,
+  FilesApi,
   GroupsApi,
   InstancesApi,
   InviteApi,
@@ -56,7 +57,7 @@ export interface VRChatContextType {
   calendarApi: CalendarApi;
   // economyApi: EconomyApi;
   favoritesApi: FavoritesApi;
-  // filesApi: FilesApi;
+  filesApi: FilesApi;
   friendsApi: FriendsApi;
   groupsApi: GroupsApi;
   instancesApi: InstancesApi;
@@ -242,6 +243,7 @@ const VRChatProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
         calendarApi: new CalendarApi(config, BASE_API_URL, _axios),
         favoritesApi: new FavoritesApi(config, BASE_API_URL, _axios),
         friendsApi: new FriendsApi(config, BASE_API_URL, _axios),
+        filesApi: new FilesApi(config, BASE_API_URL, _axios),
         groupsApi: new GroupsApi(config, BASE_API_URL, _axios),
         instancesApi: new InstancesApi(config, BASE_API_URL, _axios),
         inviteApi: new InviteApi(config, BASE_API_URL, _axios),

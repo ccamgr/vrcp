@@ -408,6 +408,20 @@
     }
   },
   "features": {
+    "boop": {
+      "title": "Send Boop",
+      "default": "Default",
+      "custom": "Custom",
+      "no_emoji": "No emoji",
+      "custom_emoji": "Custom emoji",
+      "empty": "No custom emojis",
+      "load_failed": "Could not load emojis",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sending": "Sending…",
+      "success": "Boop sent",
+      "failed": "Could not send Boop"
+    },
     "calendar": {
       "show_followed": "Followed events only",
       "load_failed": "Failed to load calendar events"
