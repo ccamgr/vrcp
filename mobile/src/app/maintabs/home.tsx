@@ -1,5 +1,7 @@
 import GenericScreen from "@/components/layout/GenericScreen";
 import CardViewInstance from "@/components/view/item-CardView/CardViewInstance";
+import UserOrGroupChip from "@/components/view/chip-badge/UserOrGroupChip";
+import { TouchableEx } from "@/components/CustomElements";
 import ListViewPipelineMessage from "@/components/view/item-ListView/ListViewPipelineMessage";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
 import { spacing } from "@/configs/styles";
@@ -12,6 +14,7 @@ import {
   routeToFeeds,
   routeToFriendLocations,
   routeToInstance,
+  routeToUser,
   routeToWorld,
 } from "@/lib/route";
 import { getCurrentUserLocation, InstanceLike } from "@/lib/vrchat";
@@ -28,7 +31,11 @@ import {
   View,
 } from "react-native";
 import { Setting, useSetting } from "@/contexts/SettingContext";
-import { CalendarEvent, PaginatedCalendarEventList } from "@/generated/vrcapi";
+import {
+  CalendarEvent,
+  LimitedUserFriend,
+  PaginatedCalendarEventList,
+} from "@/generated/vrcapi";
 import { useToast } from "@/contexts/ToastContext";
 import { extractErrMsg } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -166,13 +173,24 @@ const FriendLocationArea = memo(function FriendLocationArea({
   const isLoading =
     isLoadingFriends || isLoadingFavorites || isLoadingCurrentUser;
 
-  const instances = useMemo<InstanceLike[]>(() => {
+  const { instances, unlocatableFriends } = useMemo(() => {
     const filteredFriends = filterFriendLocations(
       friends ?? [],
       favorites ?? [],
       settings.uiOptions_homeFriendLocationFilter,
     );
-    return calcFriendsLocations(filteredFriends, false, currentLocation);
+    const result = calcFriendsLocations(filteredFriends, true, currentLocation);
+    const favoriteIds = new Set(
+      (favorites ?? [])
+        .filter((favorite) => favorite.type === "friend")
+        .map((favorite) => favorite.favoriteId),
+    );
+    return {
+      instances: result.instances,
+      unlocatableFriends: result.unlocatableFriends.filter(
+        (friend) => favoriteIds.has(friend.id) && friend.status !== "offline",
+      ),
+    };
   }, [
     currentLocation,
     favorites,
@@ -180,17 +198,80 @@ const FriendLocationArea = memo(function FriendLocationArea({
     settings.uiOptions_homeFriendLocationFilter,
   ]);
 
+  type FriendLocationRow =
+    | { type: "instances"; items: InstanceLike[]; key: string }
+    | { type: "header"; key: string }
+    | { type: "friends"; items: LimitedUserFriend[]; key: string };
+  const rows = useMemo<FriendLocationRow[]>(() => {
+    const result: FriendLocationRow[] = [];
+    for (let i = 0; i < instances.length; i += 2) {
+      const items = instances.slice(i, i + 2);
+      result.push({
+        type: "instances",
+        items,
+        key: `instances-${items.map((item) => item.id).join(",")}`,
+      });
+    }
+    if (unlocatableFriends.length) {
+      result.push({ type: "header", key: "private-header" });
+    }
+    for (let i = 0; i < unlocatableFriends.length; i += 3) {
+      const items = unlocatableFriends.slice(i, i + 3);
+      result.push({
+        type: "friends",
+        items,
+        key: `friends-${items.map((item) => item.id).join(",")}`,
+      });
+    }
+    return result;
+  }, [instances, unlocatableFriends]);
   const renderItem = useCallback(
-    ({ item }: { item: InstanceLike }) => (
-      <CardViewInstance
-        instance={item}
-        currentUser={currentUser}
-        currentLocation={currentLocation}
-        style={styles.cardView}
-        onPress={() => routeToInstance(item.worldId, item.instanceId)}
-      />
-    ),
-    [currentUser, currentLocation],
+    ({ item }: { item: FriendLocationRow }) => {
+      if (item.type === "header") {
+        return (
+          <View
+            style={[
+              styles.sectionHeader,
+              { borderBottomColor: theme.colors.border },
+            ]}
+          >
+            <Text style={{ fontWeight: "bold", color: theme.colors.text }}>
+              {t("pages.friendlocations.sectionLabel_private")}
+            </Text>
+          </View>
+        );
+      }
+      if (item.type === "instances") {
+        return (
+          <View style={styles.friendChips}>
+            {item.items.map((instance) => (
+              <CardViewInstance
+                key={instance.id}
+                instance={instance}
+                currentUser={currentUser}
+                currentLocation={currentLocation}
+                style={styles.cardView}
+                onPress={() => routeToInstance(instance.worldId, instance.instanceId)}
+              />
+            ))}
+          </View>
+        );
+      }
+      return (
+        <View style={styles.friendChips}>
+          {item.items.map((friend) => (
+            <TouchableEx
+              key={friend.id}
+              style={styles.friendChip}
+              onPress={() => routeToUser(friend.id)}
+            >
+              <UserOrGroupChip data={friend} />
+            </TouchableEx>
+          ))}
+        </View>
+      );
+    },
+    [currentUser, currentLocation, theme.colors.border, theme.colors.text, t],
   );
   const emptyComponent = useCallback(
     () => (
@@ -211,11 +292,10 @@ const FriendLocationArea = memo(function FriendLocationArea({
       {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
-        data={instances}
-        keyExtractor={(item) => item.id}
+        data={rows}
+        keyExtractor={(item) => item.key}
         renderItem={renderItem}
         ListEmptyComponent={emptyComponent}
-        numColumns={2}
         onRefresh={onRefresh}
         refreshing={isRefreshing}
       />
@@ -363,5 +443,17 @@ const styles = StyleSheet.create({
   },
   cardView: {
     width: "50%",
+  },
+  sectionHeader: {
+    paddingTop: spacing.medium,
+    marginBottom: spacing.small,
+    borderBottomWidth: 1,
+  },
+  friendChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  friendChip: {
+    width: "33.333%",
   },
 });
