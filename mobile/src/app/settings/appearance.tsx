@@ -1,6 +1,3 @@
-import SettingItem, {
-  SettingItemProps,
-} from "@/components/features/settings/SettingItem";
 import ThemeModal, {
   getIconName as getIconNameCS,
 } from "@/components/features/settings/appearance_innermodals/ThemeModal";
@@ -12,16 +9,14 @@ import CardViewColumnsModal, {
 } from "@/components/features/settings/appearance_innermodals/CardViewColumnsModal";
 import FriendLocationFilterModal from "@/components/features/settings/appearance_innermodals/FriendLocationFilterModal";
 import UserDisplayFormatModal from "@/components/features/settings/appearance_innermodals/UserDisplayFormatModal";
-import GenericModal from "@/components/layout/GenericModal";
+import FavoriteFriendGroupColorsModal from "@/components/features/settings/appearance_innermodals/FavoriteFriendGroupColorsModal";
 import GenericScreen from "@/components/layout/GenericScreen";
 import IconSymbol from "@/components/view/icon-components/IconView";
-import { fontSize, spacing } from "@/configs/styles";
 import { useSetting } from "@/contexts/SettingContext";
-import { getUserLanguage, setUserLanguage } from "@/i18n";
+import { getUserLanguage } from "@/i18n";
 import { useTheme } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import SettingItemList, {
   SettingItemListContents,
 } from "@/components/features/settings/SettingItemList";
@@ -51,12 +46,7 @@ export default function AppearanceSettings() {
   const [cardViewColumnsModal, setCardViewColumnsModal] = useState<
     InnerModalOption<typeof settings.uiOptions_cardViewColumns>
   >({ open: false });
-  const [friendColorModal, setFriendColorModal] = useState<
-    InnerModalOption<typeof settings.uiOptions_friendColor>
-  >({ open: false });
-  const [favoriteFriendsColorsModal, setFavoriteFriendsColorsModal] = useState<
-    InnerModalOption<typeof settings.uiOptions_favoriteFriendsColors>
-  >({ open: false });
+  const [favoriteGroupColorsOpen, setFavoriteGroupColorsOpen] = useState(false);
   const [homeFriendLocationFilterModal, setHomeFriendLocationFilterModal] =
     useState<
       InnerModalOption<typeof settings.uiOptions_homeFriendLocationFilter>
@@ -87,14 +77,7 @@ export default function AppearanceSettings() {
               color={theme.colors.text}
             />
           ),
-          onPress: () =>
-            setColorSchemaModal({
-              open: true,
-              defaultValue: settings.uiOptions_colorSchema,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_colorSchema: value });
-              },
-            }),
+          onPress: () => setColorSchemaModal({ open: true }),
         },
         {
           icon: "page-layout-body",
@@ -109,25 +92,7 @@ export default function AppearanceSettings() {
               color={theme.colors.text}
             />
           ),
-          onPress: () =>
-            setHomeTabModeModal({
-              open: true,
-              defaultValue: {
-                top: settings.uiOptions_homeTabTopVariant,
-                bottom: settings.uiOptions_homeTabBottomVariant,
-                sepPos: settings.uiOptions_homeTabSeparatePos,
-              },
-              onSubmit: (value) => {
-                saveSettings({
-                  uiOptions_homeTabTopVariant:
-                    value.top || settings.uiOptions_homeTabTopVariant,
-                  uiOptions_homeTabBottomVariant:
-                    value.bottom || settings.uiOptions_homeTabBottomVariant,
-                  uiOptions_homeTabSeparatePos:
-                    value.sepPos || settings.uiOptions_homeTabSeparatePos,
-                });
-              },
-            }),
+          onPress: () => setHomeTabModeModal({ open: true }),
         },
         {
           icon: "format-columns",
@@ -142,14 +107,7 @@ export default function AppearanceSettings() {
               color={theme.colors.text}
             />
           ),
-          onPress: () =>
-            setCardViewColumnsModal({
-              open: true,
-              defaultValue: settings.uiOptions_cardViewColumns,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_cardViewColumns: value });
-              },
-            }),
+          onPress: () => setCardViewColumnsModal({ open: true }),
         },
       ],
     },
@@ -159,7 +117,9 @@ export default function AppearanceSettings() {
         {
           icon: "account",
           title: t("pages.setting_appearance.itemLabel_displayFormat"),
-          description: t("pages.setting_appearance.itemDescription_displayFormat"),
+          description: t(
+            "pages.setting_appearance.itemDescription_displayFormat",
+          ),
           onPress: () => setUserDisplayFormatOpen(true),
         },
       ],
@@ -168,42 +128,12 @@ export default function AppearanceSettings() {
       title: t("pages.setting_appearance.groupLabel_friends"),
       items: [
         {
-          icon: "account",
-          title: t("pages.setting_appearance.itemLabel_friendColor"),
-          description: t(
-            "pages.setting_appearance.itemDescription_friendColor",
-          ),
-          leading: (
-            <ColorSquarePreview colors={[settings.uiOptions_friendColor]} />
-          ),
-          onPress: () =>
-            setFriendColorModal({
-              open: true,
-              defaultValue: settings.uiOptions_friendColor,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_friendColor: value });
-              },
-            }),
-        },
-        {
           icon: "group",
-          title: t("pages.setting_appearance.itemLabel_favoriteFriendsColors"),
+          title: t("pages.setting_appearance.itemLabel_favoriteGroupColors"),
           description: t(
-            "pages.setting_appearance.itemDescription_favoriteFriendsColors",
+            "pages.setting_appearance.itemDescription_favoriteGroupColors",
           ),
-          leading: (
-            <ColorSquarePreview
-              colors={Object.values(settings.uiOptions_favoriteFriendsColors)}
-            />
-          ),
-          onPress: () =>
-            setFavoriteFriendsColorsModal({
-              open: true,
-              defaultValue: settings.uiOptions_favoriteFriendsColors,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_favoriteFriendsColors: value });
-              },
-            }),
+          onPress: () => setFavoriteGroupColorsOpen(true),
         },
         {
           icon: "map-marker",
@@ -213,14 +143,7 @@ export default function AppearanceSettings() {
           description: t(
             "pages.setting_appearance.itemDescription_homeFriendLocationFilter",
           ),
-          onPress: () =>
-            setHomeFriendLocationFilterModal({
-              open: true,
-              defaultValue: settings.uiOptions_homeFriendLocationFilter,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_homeFriendLocationFilter: value });
-              },
-            }),
+          onPress: () => setHomeFriendLocationFilterModal({ open: true }),
         },
         {
           icon: "map-search",
@@ -228,14 +151,7 @@ export default function AppearanceSettings() {
           description: t(
             "pages.setting_appearance.itemDescription_friendLocationsFilter",
           ),
-          onPress: () =>
-            setFriendLocationsFilterModal({
-              open: true,
-              defaultValue: settings.uiOptions_friendLocationsFilter,
-              onSubmit: (value) => {
-                saveSettings({ uiOptions_friendLocationsFilter: value });
-              },
-            }),
+          onPress: () => setFriendLocationsFilterModal({ open: true }),
         },
       ],
     },
@@ -247,25 +163,51 @@ export default function AppearanceSettings() {
 
       {/* inner Modals for each setting Items */}
 
+      {favoriteGroupColorsOpen && (
+        <FavoriteFriendGroupColorsModal
+          onClose={() => setFavoriteGroupColorsOpen(false)}
+        />
+      )}
+
       <UserDisplayFormatModal
         open={userDisplayFormatOpen}
         setOpen={setUserDisplayFormatOpen}
         value={settings.uiOptions_showProfileTheme}
-        onChange={(value) => void saveSettings({ uiOptions_showProfileTheme: value })}
+        onChange={(value) =>
+          void saveSettings({ uiOptions_showProfileTheme: value })
+        }
       />
 
       <ThemeModal
         open={colorSchemaModal.open}
         setOpen={(v) => setColorSchemaModal((prev) => ({ ...prev, open: v }))}
-        defaultValue={colorSchemaModal.defaultValue}
-        onSubmit={colorSchemaModal.onSubmit}
+        value={settings.uiOptions_colorSchema}
+        onChange={(value) =>
+          void saveSettings({ uiOptions_colorSchema: value })
+        }
       />
 
       <HomeTabLayoutModal
         open={homeTabModeModal.open}
         setOpen={(v) => setHomeTabModeModal((prev) => ({ ...prev, open: v }))}
-        defaultValue={homeTabModeModal.defaultValue}
-        onSubmit={homeTabModeModal.onSubmit}
+        value={{
+          top: settings.uiOptions_homeTabTopVariant,
+          bottom: settings.uiOptions_homeTabBottomVariant,
+          sepPos: settings.uiOptions_homeTabSeparatePos,
+        }}
+        onChange={(value) =>
+          void saveSettings({
+            ...(value.top !== undefined
+              ? { uiOptions_homeTabTopVariant: value.top }
+              : {}),
+            ...(value.bottom !== undefined
+              ? { uiOptions_homeTabBottomVariant: value.bottom }
+              : {}),
+            ...(value.sepPos !== undefined
+              ? { uiOptions_homeTabSeparatePos: value.sepPos }
+              : {}),
+          })
+        }
       />
 
       <CardViewColumnsModal
@@ -273,8 +215,10 @@ export default function AppearanceSettings() {
         setOpen={(v) =>
           setCardViewColumnsModal((prev) => ({ ...prev, open: v }))
         }
-        defaultValue={cardViewColumnsModal.defaultValue}
-        onSubmit={cardViewColumnsModal.onSubmit}
+        value={settings.uiOptions_cardViewColumns}
+        onChange={(value) =>
+          void saveSettings({ uiOptions_cardViewColumns: value })
+        }
       />
 
       <FriendLocationFilterModal
@@ -285,8 +229,14 @@ export default function AppearanceSettings() {
             open: value,
           }))
         }
-        defaultValue={homeFriendLocationFilterModal.defaultValue}
-        onSubmit={homeFriendLocationFilterModal.onSubmit}
+        value={settings.uiOptions_homeFriendLocationFilter}
+        onChange={(update) =>
+          void saveSettings((previous) => ({
+            uiOptions_homeFriendLocationFilter: update(
+              previous.uiOptions_homeFriendLocationFilter,
+            ),
+          }))
+        }
       />
 
       <FriendLocationFilterModal
@@ -297,74 +247,15 @@ export default function AppearanceSettings() {
             open: value,
           }))
         }
-        defaultValue={friendLocationsFilterModal.defaultValue}
-        onSubmit={friendLocationsFilterModal.onSubmit}
+        value={settings.uiOptions_friendLocationsFilter}
+        onChange={(update) =>
+          void saveSettings((previous) => ({
+            uiOptions_friendLocationsFilter: update(
+              previous.uiOptions_friendLocationsFilter,
+            ),
+          }))
+        }
       />
     </GenericScreen>
   );
 }
-
-const ColorSquarePreview = ({ colors }: { colors: string[] }) => {
-  const xOffset = 4;
-  const yOffset = 2;
-  return (
-    <View
-      style={[
-        styles.colorSquare_container,
-        { marginRight: (colors.length - 1) * xOffset },
-      ]}
-    >
-      {colors.map((color, index) => (
-        <View
-          key={`color-square-${index}-color-${color}`}
-          style={[
-            styles.colorSquare_square,
-            {
-              backgroundColor: color,
-              transform: [
-                { translateX: index * xOffset },
-                { translateY: -index * yOffset },
-              ],
-              zIndex: colors.length - index,
-            },
-          ]}
-        />
-      ))}
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  sectionHeaderContainer: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  sectionHeaderText: {
-    fontSize: fontSize.medium,
-  },
-  sectionHeaderDivider: {
-    flex: 1,
-    marginHorizontal: spacing.medium,
-  },
-  settingItemContainer: {
-    padding: spacing.small,
-  },
-  settingItem: {
-    borderBottomWidth: 1,
-  },
-  // ColorSquare
-  colorSquare_container: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  colorSquare_square: {
-    position: "absolute",
-    right: 0,
-    width: 24,
-    height: 24,
-    borderWidth: 1,
-  },
-});

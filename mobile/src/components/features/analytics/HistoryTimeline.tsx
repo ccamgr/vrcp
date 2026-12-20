@@ -1,5 +1,6 @@
 import { TouchableEx } from "@/components/CustomElements";
 import IconButton from "@/components/view/icon-components/IconButton";
+import FriendBadge from "@/components/view/chip-badge/FriendBadge";
 import { radius, spacing } from "@/configs/styles";
 import { WorldSession } from "@/lib/funcs/analizeSessions";
 import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
@@ -165,9 +166,10 @@ export default function HistoryTimeline({
           </Text>
           <ScrollView style={styles.detailPlayerList}>
             {sessionParticipants(selectedSession.players, user?.id).others.map((p, i) => (
-              <Text key={i} style={{ color: theme.colors.text, fontSize: 11 }}>
-                ・{p.name}
-              </Text>
+              <View key={p.userId || i} style={{ flexDirection: "row", alignItems: "center" }}>
+                <FriendBadge userId={p.userId} />
+                <Text style={{ color: theme.colors.text, fontSize: 11 }}>・{p.name}</Text>
+              </View>
             ))}
           </ScrollView>
         </View>

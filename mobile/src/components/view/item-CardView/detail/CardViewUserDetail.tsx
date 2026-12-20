@@ -13,6 +13,7 @@ import IconSymbol from "../../icon-components/IconView";
 import BaseCardView from "../BaseCardView";
 import { TouchableEx } from "@/components/CustomElements";
 import CachedImage from "@/components/CachedImage";
+import FriendBadge from "../../chip-badge/FriendBadge";
 import { PublicProfile } from "@/generated/vrcapi";
 import { useSetting } from "@/contexts/SettingContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -73,6 +74,7 @@ const CardViewUserDetail = ({
                   },
                 ]}
               />
+              <FriendBadge userId={user.id} isFriend={user.isFriend} overlay />
             </TouchableEx>
           </View>
           <View style={styles.underRowContainer}>

@@ -92,6 +92,7 @@ export default function MyWorlds() {
       {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
+        key={`columns-${cardViewColumns}`}
         data={worlds}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}

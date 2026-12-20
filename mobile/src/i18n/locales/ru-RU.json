@@ -130,6 +130,17 @@
       "itemLabel_development": "Разработчик"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "По умолчанию (без группы или цвета)",
+        "resetDefault": "Вернуть значение по умолчанию",
+        "reset": "Сбросить цвет",
+        "groups": "группы избранного",
+        "empty": "Нет групп избранного.",
+        "unset": "Не задан",
+        "hex": "Код цвета"
+      },
+      "itemLabel_favoriteGroupColors": "Цвета значков друзей",
+      "itemDescription_favoriteGroupColors": "Настройте цвет значка по умолчанию и цвета групп избранного.",
       "groupLabel_user": "Пользователи",
       "itemLabel_displayFormat": "Формат отображения",
       "itemDescription_displayFormat": "Настройте содержимое страницы пользователя.",

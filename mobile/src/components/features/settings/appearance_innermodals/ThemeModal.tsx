@@ -1,24 +1,21 @@
 import { TouchableEx } from "@/components/CustomElements";
 import GenericModal from "@/components/layout/GenericModal";
-import { ButtonItemForFooter } from "@/components/layout/type";
 import IconSymbol from "@/components/view/icon-components/IconView";
 import { SupportedIconNames } from "@/components/view/icon-components/utils";
 import { radius, spacing } from "@/configs/styles";
 import { Setting } from "@/contexts/SettingContext";
 import { Text } from "@react-navigation/elements";
 import { useTheme } from "@react-navigation/native";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 type ColorSchema = Setting["uiOptions_colorSchema"];
 
 interface Props {
   open: boolean;
   setOpen: (v: boolean) => void;
-  defaultValue: ColorSchema | undefined;
-  onSubmit?: (value: ColorSchema) => void;
+  value: ColorSchema;
+  onChange: (value: ColorSchema) => void;
 }
 
 export const getIconName = (v: ColorSchema): SupportedIconNames => {
@@ -28,18 +25,14 @@ export const getIconName = (v: ColorSchema): SupportedIconNames => {
   return "theme-light-dark";
 };
 
-const ThemeModal = ({ open, setOpen, defaultValue, onSubmit }: Props) => {
+const ThemeModal = ({
+  open,
+  setOpen,
+  value: selectedValue,
+  onChange,
+}: Props) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [selectedValue, setSelectedValue] = useState<ColorSchema>(
-    defaultValue || "system",
-  );
-
-  useEffect(() => {
-    if (!defaultValue) return;
-    setSelectedValue(defaultValue);
-  }, [defaultValue]);
-
   const getButtonText = (v: ColorSchema): string => {
     switch (v) {
       case "light":
@@ -53,31 +46,13 @@ const ThemeModal = ({ open, setOpen, defaultValue, onSubmit }: Props) => {
     }
   };
 
-  const buttonItems: ButtonItemForFooter[] = [
-    {
-      // use button as text display only
-      type: "text",
-      title: t(
-        "pages.setting_appearance.innerModals.theme.maybe_requireRestart",
-      ),
-      flex: 1,
-    },
-    {
-      title: t("pages.setting_appearance.innerModals.theme.button_apply"),
-      onPress: () => {
-        onSubmit?.(selectedValue);
-        setOpen(false);
-      },
-    },
-  ];
-
   return (
     <GenericModal
+      title={t("pages.setting_appearance.itemLabel_theme")}
       size="large"
       showCloseButton
       open={open}
       onClose={() => setOpen(false)}
-      buttonItems={buttonItems}
     >
       <View style={styles.container}>
         {["light", "system", "dark"].map((value) => (
@@ -93,7 +68,7 @@ const ThemeModal = ({ open, setOpen, defaultValue, onSubmit }: Props) => {
               },
             ]}
             onPress={() => {
-              setSelectedValue(value as ColorSchema);
+              onChange(value as ColorSchema);
             }}
           >
             <IconSymbol

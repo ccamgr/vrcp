@@ -20,7 +20,8 @@ import {
 import { getCurrentUserLocation, InstanceLike } from "@/lib/vrchat";
 import { PipelineMessage } from "@/generated/vrcpipline/type";
 import { useLocale, useTheme } from "@react-navigation/native";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   FlatList,
   RefreshControl,
@@ -34,7 +35,6 @@ import { Setting, useSetting } from "@/contexts/SettingContext";
 import {
   CalendarEvent,
   LimitedUserFriend,
-  PaginatedCalendarEventList,
 } from "@/generated/vrcapi";
 import { useToast } from "@/contexts/ToastContext";
 import { extractErrMsg } from "@/lib/utils";
@@ -311,83 +311,42 @@ const EventsArea = memo(function EventsArea({ style }: { style?: any }) {
   const theme = useTheme();
   const vrc = useVRChat();
   const { showToast } = useToast();
-  const eventsRef = useRef<CalendarEvent[]>([]);
-  const [todayEvents, setTodayEvents] = useState<CalendarEvent[]>([]);
-  const offset = useRef(0);
-  const fetchingRef = useRef(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const npr = 60;
-
-  const [eventDetailModal, setEventDetailModal] = useState<{
-    open: boolean;
-    event: CalendarEvent | null;
-  }>({ open: false, event: null });
-
-  const fetchEvents = async () => {
-    if (fetchingRef.current) return;
-
-    fetchingRef.current = true;
-    try {
-      // adjust to UTC to avoid timezone issues
-      const targetMonth = new Date();
-      targetMonth.setMinutes(
-        targetMonth.getMinutes() - targetMonth.getTimezoneOffset(),
-      );
-
-      while (fetchingRef.current) {
-        const res = await vrc.calendarApi.getCalendarEvents({
-          date: targetMonth.toISOString(), // month only affects the returned events
-          n: npr,
-          offset: offset.current,
-        });
-        const paginated: PaginatedCalendarEventList = res.data;
-        if (paginated.results) {
-          eventsRef.current = [
-            ...eventsRef.current,
-            ...(paginated.results ?? []),
-          ];
-        }
+  const month = new Date();
+  const monthKey = `${month.getFullYear()}-${month.getMonth() + 1}`;
+  const { data: events, error, isLoading, refetch } = useQuery({
+    queryKey: ["vrc", auth.user?.id ?? "", "home-events", monthKey],
+    enabled: !!auth.user?.id,
+    staleTime: 15 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: async () => {
+      const date = new Date();
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      const result: CalendarEvent[] = [];
+      const n = 60;
+      for (let offset = 0; ; offset += n) {
+        const response = await vrc.calendarApi.getCalendarEvents({ date: date.toISOString(), n, offset });
+        const page = response.data.results ?? [];
+        result.push(...page);
         if (
-          paginated.hasNext &&
-          (paginated.totalCount ?? 0 > offset.current + npr)
-        ) {
-          offset.current += npr;
-        } else {
-          setTodayEvents(
-            eventsRef.current.filter((event) =>
-              isSameDay(new Date(event.startsAt ?? ""), new Date()),
-            ),
-          ); // update grouped events
-          fetchingRef.current = false;
-        }
+          !response.data.hasNext ||
+          page.length === 0 ||
+          (response.data.totalCount != null && offset + page.length >= response.data.totalCount)
+        ) break;
       }
-    } catch (e) {
-      fetchingRef.current = false;
-      showToast("error", "Error fetching calendar events", extractErrMsg(e));
-    }
-  };
-
-  const reload = async () => {
-    if (isRefreshing || fetchingRef.current) return;
-
-    eventsRef.current = [];
-    offset.current = 0;
-    setIsRefreshing(true);
-    try {
-      await fetchEvents();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
+      return result;
+    },
+  });
+  const todayEvents = useMemo(() => (events ?? []).filter((event) =>
+    isSameDay(new Date(event.startsAt ?? ""), new Date()),
+  ), [events]);
+  const handleRefreshError = useCallback((error: unknown) => {
+    showToast("error", "Error fetching calendar events", extractErrMsg(error));
+  }, [showToast]);
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   useEffect(() => {
-    if (!auth.user) return;
-    eventsRef.current = [];
-    offset.current = 0;
-    setIsInitialLoading(true);
-    void fetchEvents().finally(() => setIsInitialLoading(false));
-  }, [auth.user]);
+    if (error) handleRefreshError(error);
+  }, [error, handleRefreshError]);
 
   const renderItem = useCallback(({ item }: { item: CalendarEvent }) => {
     return (
@@ -416,7 +375,7 @@ const EventsArea = memo(function EventsArea({ style }: { style?: any }) {
       onPress={() => routeToCalendar()}
       style={style}
     >
-      {isInitialLoading && <LoadingIndicator absolute />}
+      {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
         data={todayEvents}
@@ -424,7 +383,7 @@ const EventsArea = memo(function EventsArea({ style }: { style?: any }) {
         renderItem={renderItem}
         ListEmptyComponent={emptyComponent}
         numColumns={1}
-        onRefresh={reload}
+        onRefresh={onRefresh}
         refreshing={isRefreshing}
       />
     </SeeMoreContainer>

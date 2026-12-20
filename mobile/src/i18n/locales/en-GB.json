@@ -130,6 +130,17 @@
       "itemLabel_development": "Developer"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "Default (no group or colour)",
+        "resetDefault": "Reset to default",
+        "reset": "Clear colour",
+        "groups": "favourite groups",
+        "empty": "No favourite groups.",
+        "unset": "Not set",
+        "hex": "Hex colour"
+      },
+      "itemLabel_favoriteGroupColors": "Friend Badge Colours",
+      "itemDescription_favoriteGroupColors": "Set default and favourite group badge colours.",
       "groupLabel_user": "Users",
       "itemLabel_displayFormat": "Display format",
       "itemDescription_displayFormat": "Configure what appears on user details.",

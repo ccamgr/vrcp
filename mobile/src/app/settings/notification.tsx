@@ -12,14 +12,14 @@ export default function NotificationsSettings() {
 
   // Helper to toggle types in the array
   const toggleNotificationType = (type: string) => {
-    const currentTypes = settings.notificationOptions_allowedNotificationTypes;
-    let newTypes;
-    if (currentTypes.includes(type)) {
-      newTypes = currentTypes.filter((t) => t !== type);
-    } else {
-      newTypes = [...currentTypes, type];
-    }
-    saveSettings({ notificationOptions_allowedNotificationTypes: newTypes });
+    void saveSettings((previous) => {
+      const currentTypes = previous.notificationOptions_allowedNotificationTypes;
+      return {
+        notificationOptions_allowedNotificationTypes: currentTypes.includes(type)
+          ? currentTypes.filter((item) => item !== type)
+          : [...currentTypes, type],
+      };
+    });
   };
 
   return (

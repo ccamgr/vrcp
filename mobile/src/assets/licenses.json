@@ -4972,6 +4972,14 @@
     "path": "/home/pve/workspace/vrcp/node_modules/react",
     "licenseFile": "/home/pve/workspace/vrcp/node_modules/react/LICENSE"
   },
+  "reanimated-color-picker@5.3.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/alabsi91/reanimated-color-picker",
+    "publisher": "Ahmed AlAbsi",
+    "email": "alabsi91@gmail.com",
+    "path": "/home/pve/workspace/vrcp/mobile/node_modules/reanimated-color-picker",
+    "licenseFile": "/home/pve/workspace/vrcp/mobile/node_modules/reanimated-color-picker/LICENSE"
+  },
   "regenerate-unicode-properties@10.2.2": {
     "licenses": "MIT",
     "repository": "https://github.com/mathiasbynens/regenerate-unicode-properties",

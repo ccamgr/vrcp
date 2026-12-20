@@ -1,6 +1,5 @@
 import { TouchableEx } from "@/components/CustomElements";
 import GenericModal from "@/components/layout/GenericModal";
-import { ButtonItemForFooter } from "@/components/layout/type";
 import IconSymbol from "@/components/view/icon-components/IconView";
 import { SupportedIconNames } from "@/components/view/icon-components/utils";
 import { fontSize, radius, spacing } from "@/configs/styles";
@@ -19,18 +18,14 @@ type HomeSepPos = Setting["uiOptions_homeTabSeparatePos"];
 interface Props {
   open: boolean;
   setOpen: (v: boolean) => void;
-  defaultValue:
-    | {
-        top?: HomeTopVariant;
-        bottom?: HomeBottomVariant;
-        sepPos?: HomeSepPos;
-      }
-    | undefined;
-  onSubmit?: (value: {
-    top: HomeTopVariant;
-    bottom: HomeBottomVariant;
-    sepPos: HomeSepPos;
-  }) => void;
+  value: { top: HomeTopVariant; bottom: HomeBottomVariant; sepPos: HomeSepPos };
+  onChange: (
+    value: Partial<{
+      top: HomeTopVariant;
+      bottom: HomeBottomVariant;
+      sepPos: HomeSepPos;
+    }>,
+  ) => void;
 }
 
 export const getIconName = (
@@ -45,23 +40,15 @@ export const getIconName = (
 const HomeTabLayoutModal = ({
   open,
   setOpen,
-  defaultValue,
-  onSubmit,
+  value: selected,
+  onChange,
 }: Props) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [selectedValue, setSelectedValue] = useState<{
-    top: HomeTopVariant;
-    bottom: HomeBottomVariant;
-    sepPos: HomeSepPos;
-  }>({
-    top: defaultValue?.top || "feeds",
-    bottom: defaultValue?.bottom || "friend-locations",
-    sepPos: defaultValue?.sepPos || 30,
-  });
-  const [lastOpelated, setLastOpelated] = useState<
-    "top" | "bottom" | "sepPos" | undefined
-  >(undefined);
+  const [sliderValue, setSliderValue] = useState(selected.sepPos);
+  useEffect(() => {
+    if (open) setSliderValue(selected.sepPos);
+  }, [open, selected.sepPos]);
 
   const getButtonText = (v: HomeTopVariant | HomeBottomVariant): string => {
     if (v === "friend-locations")
@@ -79,66 +66,13 @@ const HomeTabLayoutModal = ({
     return "";
   };
 
-  const getTextLabel = (v: HomeTopVariant | HomeBottomVariant): string => {
-    if (v === "friend-locations")
-      return t(
-        "pages.setting_appearance.innerModals.homeTabLayout.selectedLabel_friendLocations",
-      );
-    if (v === "feeds")
-      return t(
-        "pages.setting_appearance.innerModals.homeTabLayout.selectedLabel_feeds",
-      );
-    if (v === "events")
-      return t(
-        "pages.setting_appearance.innerModals.homeTabLayout.selectedLabel_events",
-      );
-    return "";
-  };
-
-  useEffect(() => {
-    if (!defaultValue) return;
-    const newvalue = {
-      top: defaultValue.top || "feeds",
-      bottom: defaultValue.bottom || "friend-locations",
-      sepPos: defaultValue.sepPos || 30,
-    };
-    setSelectedValue(newvalue);
-  }, [defaultValue]);
-
-  const buttonItems: ButtonItemForFooter[] = [
-    {
-      // use button as text display only
-      type: "text",
-      title:
-        lastOpelated === "top"
-          ? getTextLabel(selectedValue.top ?? "events")
-          : lastOpelated === "bottom"
-            ? getTextLabel(selectedValue.bottom ?? "feeds")
-            : lastOpelated === "sepPos"
-              ? t(
-                  "pages.setting_appearance.innerModals.homeTabLayout.selectedLabel_sepPos",
-                )
-              : "",
-      flex: 1,
-    },
-    {
-      title: t(
-        "pages.setting_appearance.innerModals.homeTabLayout.button_apply",
-      ),
-      onPress: () => {
-        onSubmit?.(selectedValue);
-        setOpen(false);
-      },
-    },
-  ];
-
   return (
     <GenericModal
+      title={t("pages.setting_appearance.itemLabel_homeTabLayout")}
       size="large"
       showCloseButton
       open={open}
       onClose={() => setOpen(false)}
-      buttonItems={buttonItems}
     >
       <View style={styles.container}>
         <View style={styles.variantsContainer}>
@@ -156,17 +90,13 @@ const HomeTabLayoutModal = ({
                     styles.item,
                     {
                       borderColor:
-                        value === selectedValue.top
+                        value === selected.top
                           ? theme.colors.primary
                           : theme.colors.border,
                     },
                   ]}
                   onPress={() => {
-                    setSelectedValue((prev) => ({
-                      ...prev,
-                      top: value as HomeTopVariant,
-                    }));
-                    setLastOpelated("top");
+                    onChange({ top: value as HomeTopVariant });
                   }}
                 >
                   <IconSymbol
@@ -199,17 +129,13 @@ const HomeTabLayoutModal = ({
                     styles.item,
                     {
                       borderColor:
-                        value === selectedValue.bottom
+                        value === selected.bottom
                           ? theme.colors.secondary
                           : theme.colors.border,
                     },
                   ]}
                   onPress={() => {
-                    setSelectedValue((prev) => ({
-                      ...prev,
-                      bottom: value as HomeBottomVariant,
-                    }));
-                    setLastOpelated("bottom");
+                    onChange({ bottom: value as HomeBottomVariant });
                   }}
                 >
                   <IconSymbol
@@ -239,7 +165,7 @@ const HomeTabLayoutModal = ({
           <View style={styles.sliderContainer}>
             {/* ヘッダー部分: ラベルと現在の%値を横並び表示 */}
             <Text style={{ color: theme.colors.text }}>
-              {Math.round(selectedValue.sepPos)}%
+              {Math.round(sliderValue)}%
             </Text>
             {/* スライダー本体 */}
             <View style={styles.slider}>
@@ -247,14 +173,11 @@ const HomeTabLayoutModal = ({
                 minimumValue={0}
                 maximumValue={100}
                 step={10}
-                value={[selectedValue.sepPos]}
+                value={[sliderValue]}
                 onValueChange={(val) => {
-                  setSelectedValue((prev) => ({
-                    ...prev,
-                    sepPos: val[0],
-                  }));
-                  setLastOpelated("sepPos");
+                  setSliderValue(val[0]);
                 }}
+                onSlidingComplete={(val) => onChange({ sepPos: val[0] })}
                 // 色設定
                 minimumTrackTintColor={theme.colors.primary} // 左側のバーの色
                 maximumTrackTintColor={theme.colors.secondary} // 右側のバーの色

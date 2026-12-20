@@ -1,7 +1,7 @@
 import { darkTheme, lightTheme } from "@/configs/theme";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppMenuProvider } from "@/contexts/AppMenuContext";
-import { SettingProvider } from "@/contexts/SettingContext";
+import { SettingProvider, useSetting } from "@/contexts/SettingContext";
 import { VRChatProvider } from "@/contexts/VRChatContext";
 import { ThemeProvider, useTheme } from "@react-navigation/native";
 import { Stack, usePathname } from "expo-router";
@@ -33,6 +33,8 @@ import { persistOptions, queryClient } from "@/lib/queryClient";
 import "@/i18n"; // i18n 初期化
 import { PipelineProvider } from "@/contexts/PipelineContext";
 import { routeToHome, routeToIndex } from "@/lib/route";
+import { resolveColorScheme } from "@/lib/colorScheme";
+import { FriendBadgeProvider } from "@/contexts/FriendBadgeContext";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -123,10 +125,15 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function Root() {
+function AppTheme({ children }: { children: React.ReactNode }) {
   const cs = useColorScheme();
-  const theme = useMemo(() => (cs !== "dark" ? lightTheme : darkTheme), [cs]);
+  const { settings } = useSetting();
+  const dark = resolveColorScheme(settings.uiOptions_colorSchema, cs) === "dark";
+  const theme = useMemo(() => (dark ? darkTheme : lightTheme), [dark]);
+  return <ThemeProvider value={theme}>{children}<StatusBar style={dark ? "light" : "dark"} /></ThemeProvider>;
+}
 
+export default function Root() {
   return (
     <SettingProvider>
       <VRChatProvider>
@@ -135,24 +142,25 @@ export default function Root() {
             client={queryClient}
             persistOptions={persistOptions}
           >
-            <PipelineProvider>
-              <SafeAreaProvider>
-                {/* <SafeAreaView style={{ flex: 1 }} edges={["left", "right"]}> */}
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <ThemeProvider value={theme}>
-                    <AppMenuProvider>
-                      <ToastProvider>
-                        <GlobalDrawer>
-                          <RootLayout />
-                        </GlobalDrawer>
-                        <StatusBar style="auto" />
-                      </ToastProvider>
-                    </AppMenuProvider>
-                  </ThemeProvider>
-                </GestureHandlerRootView>
-                {/* </SafeAreaView> */}
-              </SafeAreaProvider>
-            </PipelineProvider>
+            <FriendBadgeProvider>
+              <PipelineProvider>
+                <SafeAreaProvider>
+                  {/* <SafeAreaView style={{ flex: 1 }} edges={["left", "right"]}> */}
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <AppTheme>
+                      <AppMenuProvider>
+                        <ToastProvider>
+                          <GlobalDrawer>
+                            <RootLayout />
+                          </GlobalDrawer>
+                        </ToastProvider>
+                      </AppMenuProvider>
+                    </AppTheme>
+                  </GestureHandlerRootView>
+                  {/* </SafeAreaView> */}
+                </SafeAreaProvider>
+              </PipelineProvider>
+            </FriendBadgeProvider>
           </PersistQueryClientProvider>
         </AuthProvider>
       </VRChatProvider>

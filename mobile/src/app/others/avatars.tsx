@@ -92,7 +92,7 @@ export default function MyAvatars() {
       {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
-        // key={`avatar-list-col-${cardViewColumns}`} // to re-render on column change
+        key={`columns-${cardViewColumns}`}
         data={avatars}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}

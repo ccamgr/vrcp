@@ -1,5 +1,4 @@
 import GenericModal from "@/components/layout/GenericModal";
-import { ButtonItemForFooter } from "@/components/layout/type";
 import LoadingIndicator from "@/components/view/LoadingIndicator";
 import { spacing } from "@/configs/styles";
 import {
@@ -9,29 +8,28 @@ import {
 import { useFavoriteGroups } from "@/hooks/vrc/useFavoriteGroups";
 import { Text } from "@react-navigation/elements";
 import { useTheme } from "@react-navigation/native";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { StyleSheet, Switch, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 interface Props {
   open: boolean;
   setOpen: (value: boolean) => void;
-  defaultValue: FriendLocationFilter | undefined;
-  onSubmit?: (value: FriendLocationFilter) => void;
+  value: FriendLocationFilter;
+  onChange: (
+    update: (current: FriendLocationFilter) => FriendLocationFilter,
+  ) => void;
 }
 
 const FriendLocationFilterModal = ({
   open,
   setOpen,
-  defaultValue,
-  onSubmit,
+  value: selectedFilter,
+  onChange,
 }: Props) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { data: favoriteGroups, isLoading } = useFavoriteGroups();
-  const [selectedFilter, setSelectedFilter] = useState<FriendLocationFilter>(
-    defaultValue ?? { enabledFavoriteGroups: {}, includeNonFavorite: false },
-  );
   const friendGroups = useMemo(
     () =>
       (favoriteGroups ?? [])
@@ -40,12 +38,8 @@ const FriendLocationFilterModal = ({
     [favoriteGroups],
   );
 
-  useEffect(() => {
-    if (defaultValue) setSelectedFilter(defaultValue);
-  }, [defaultValue]);
-
   const updateGroup = (groupName: string, enabled: boolean) => {
-    setSelectedFilter((current) => ({
+    onChange((current) => ({
       ...current,
       enabledFavoriteGroups: {
         ...current.enabledFavoriteGroups,
@@ -53,19 +47,6 @@ const FriendLocationFilterModal = ({
       },
     }));
   };
-
-  const buttonItems: ButtonItemForFooter[] = [
-    {
-      title: t(
-        "pages.setting_appearance.innerModals.friendLocationFilter.button_apply",
-      ),
-      disabled: isLoading,
-      onPress: () => {
-        onSubmit?.(selectedFilter);
-        setOpen(false);
-      },
-    },
-  ];
 
   return (
     <GenericModal
@@ -76,7 +57,6 @@ const FriendLocationFilterModal = ({
       )}
       showCloseButton
       scrollable
-      buttonItems={buttonItems}
     >
       {isLoading ? (
         <View style={styles.loading}>
@@ -113,7 +93,7 @@ const FriendLocationFilterModal = ({
             <Switch
               value={selectedFilter.includeNonFavorite}
               onValueChange={(value) =>
-                setSelectedFilter((current) => ({
+                onChange((current) => ({
                   ...current,
                   includeNonFavorite: value,
                 }))
@@ -134,7 +114,7 @@ const FriendLocationFilterModal = ({
               <Switch
                 value={selectedFilter.showUnlocatableFriends !== false}
                 onValueChange={(value) =>
-                  setSelectedFilter((current) => ({
+                  onChange((current) => ({
                     ...current,
                     showUnlocatableFriends: value,
                   }))

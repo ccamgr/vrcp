@@ -67,6 +67,7 @@ export default function MutualGroups() {
       {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
+        key={`columns-${cardViewColumns}`}
         data={groups}
         keyExtractor={(item, index) => item.id ?? `group-${index}`}
         renderItem={renderItem}

@@ -150,7 +150,7 @@ export default function Prints() {
       {isInitialLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
-        // key={`print-list-col-${cardViewColumns}`} // to re-render on column change
+        key={`columns-${cardViewColumns}`}
         data={prints}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}

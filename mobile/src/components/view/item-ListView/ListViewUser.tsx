@@ -1,4 +1,4 @@
-import { radius, spacing } from "@/configs/styles";
+import { radius } from "@/configs/styles";
 import {
   getInstanceType,
   getStatusColor,
@@ -13,6 +13,7 @@ import React, { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import BaseListView from "./BaseListView";
 import CachedImage from "@/components/CachedImage";
+import FriendBadge from "../chip-badge/FriendBadge";
 import { useWorld } from "@/hooks/vrc/useWorld";
 
 interface Props {
@@ -95,6 +96,7 @@ const ListViewUser = ({ user, onPress, onLongPress, ...rest }: Props) => {
               },
             ]}
           />
+          <FriendBadge userId={user.id} isFriend={user.isFriend} overlay style={styles.friendBadge} />
         </View>
       }
       {...rest}
@@ -114,10 +116,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     height: "100%",
     aspectRatio: 1,
-    padding: spacing.small,
+    padding: 9,
     bottom: 0,
     left: 0,
   },
+  friendBadge: { top: 9, left: 9 },
   icon: {
     aspectRatio: 1,
     overflow: "hidden",

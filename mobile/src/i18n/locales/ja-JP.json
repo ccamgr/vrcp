@@ -130,6 +130,17 @@
       "itemLabel_desktopapp": "デスクトップアプリ"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "デフォルト（グループ外・未設定）",
+        "resetDefault": "デフォルトに戻す",
+        "reset": "色の設定を解除",
+        "groups": "お気に入りグループ",
+        "empty": "お気に入りグループがありません。",
+        "unset": "未設定",
+        "hex": "カラーコード"
+      },
+      "itemLabel_favoriteGroupColors": "フレンドバッジの色",
+      "itemDescription_favoriteGroupColors": "デフォルトとお気に入りグループごとのバッジの色を設定します。",
       "groupLabel_user": "ユーザー",
       "itemLabel_displayFormat": "表示形式",
       "itemDescription_displayFormat": "ユーザー詳細の表示内容を設定します。",

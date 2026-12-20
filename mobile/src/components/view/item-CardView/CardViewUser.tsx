@@ -1,5 +1,6 @@
-import { radius, spacing } from "@/configs/styles";
+import { radius } from "@/configs/styles";
 import CachedImage from "@/components/CachedImage";
+import FriendBadge from "../chip-badge/FriendBadge";
 import {
   getStatusColor,
   getUserIconUrl,
@@ -44,6 +45,7 @@ const CardViewUser = ({ user, onPress, onLongPress, ...rest }: Props) => {
               },
             ]}
           />
+          <FriendBadge userId={user.id} isFriend={user.isFriend} overlay style={styles.friendBadge} />
         </View>
       }
       {...rest}
@@ -59,11 +61,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: "30%",
     aspectRatio: 1,
-    padding: spacing.small,
+    padding: 9,
     bottom: 0,
     left: 0,
     // borderColor: "red", borderStyle: "solid", borderWidth: 1,
   },
+  friendBadge: { top: 9, left: 9 },
   icon: {
     aspectRatio: 1,
     overflow: "hidden",

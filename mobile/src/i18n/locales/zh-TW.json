@@ -130,6 +130,17 @@
       "itemLabel_desktopapp": "桌面應用程式"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "預設（無群組或未設定顏色）",
+        "resetDefault": "恢復預設",
+        "reset": "清除顏色",
+        "groups": "最愛群組",
+        "empty": "沒有最愛群組。",
+        "unset": "未設定",
+        "hex": "十六進位顏色"
+      },
+      "itemLabel_favoriteGroupColors": "好友徽章顏色",
+      "itemDescription_favoriteGroupColors": "設定預設好友徽章顏色及各最愛群組的顏色。",
       "groupLabel_user": "使用者",
       "itemLabel_displayFormat": "顯示格式",
       "itemDescription_displayFormat": "設定使用者詳細資料中顯示的內容。",

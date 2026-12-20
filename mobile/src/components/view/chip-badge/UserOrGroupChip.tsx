@@ -2,7 +2,6 @@ import { fontSize, radius, spacing } from "@/configs/styles";
 import { omitObject } from "@/lib/utils";
 import {
   getStatusColor,
-  getTrustRankColor,
   getUserIconUrl,
   GroupLike,
   isGroupLike,
@@ -15,6 +14,7 @@ import IconSymbol from "../icon-components/IconView";
 import { useTheme } from "@react-navigation/native";
 import { SupportedIconNames } from "../icon-components/utils";
 import CachedImage from "@/components/CachedImage";
+import FriendBadge from "./FriendBadge";
 
 interface Props {
   data: UserLike | GroupLike;
@@ -44,6 +44,7 @@ const UserOrGroupChip = ({
     >
       {icon && <IconSymbol name={icon} size={size / 2} style={styles.option} />}
 
+      <View>
       <CachedImage
         src={isGroupData ? (data.iconUrl ?? "") : getUserIconUrl(data)}
         style={[
@@ -55,6 +56,8 @@ const UserOrGroupChip = ({
           IconStyle,
         ]}
       />
+        {!isGroupData && <FriendBadge userId={data.id} isFriend={data.isFriend} overlay style={styles.friendBadge} />}
+      </View>
       <Text
         numberOfLines={1}
         style={[
@@ -87,7 +90,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.all,
     borderWidth: 1.5,
     aspectRatio: 1,
-    margin: spacing.small,
+    margin: 9,
   },
   squareIcon: {
     borderRadius: radius.mini,
@@ -95,6 +98,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     margin: spacing.small,
   },
+  friendBadge: { top: 9, left: 9 },
   option: {
     position: "absolute",
     top: 0,

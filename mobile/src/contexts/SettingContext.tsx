@@ -1,7 +1,14 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { vrcColors } from "@/configs/vrchat";
 import { FriendLocationFilter } from "@/lib/funcs/filterFriendLocations";
 import StorageWrapper from "@/lib/wrappers/storageWrapper";
+import { createSettingsWriter } from "@/lib/settingsWriter";
 
 type HomeTabVariant = "friend-locations" | "feeds" | "events";
 
@@ -13,8 +20,8 @@ export interface Setting {
   uiOptions_cardViewColumns: number;
   uiOptions_colorSchema: "light" | "dark" | "system";
   uiOptions_showProfileTheme: boolean;
-  uiOptions_friendColor: string;
-  uiOptions_favoriteFriendsColors: { [friendId: string]: string };
+  uiOptions_friendBadgeColor: string;
+  uiOptions_favoriteFriendGroupColors: Record<string, string>;
   uiOptions_homeFriendLocationFilter: FriendLocationFilter;
   uiOptions_friendLocationsFilter: FriendLocationFilter;
   // notifications
@@ -38,8 +45,8 @@ const defaultSettings: Setting = {
   uiOptions_cardViewColumns: 2,
   uiOptions_colorSchema: "system",
   uiOptions_showProfileTheme: false,
-  uiOptions_friendColor: vrcColors.friend,
-  uiOptions_favoriteFriendsColors: {},
+  uiOptions_friendBadgeColor: vrcColors.friend.slice(0, 7),
+  uiOptions_favoriteFriendGroupColors: {},
   uiOptions_homeFriendLocationFilter: {
     enabledFavoriteGroups: {},
     includeNonFavorite: false,
@@ -62,13 +69,14 @@ const defaultSettings: Setting = {
 interface SettingContextType {
   settings: Setting;
   defaultSettings: Setting;
-  saveSettings: (newSettings: Partial<Setting>) => Promise<void>;
+  saveSettings: (
+    newSettings: Partial<Setting> | ((previous: Setting) => Partial<Setting>),
+  ) => Promise<void>;
   loadSettings: () => Promise<Setting>;
   isLoaded: boolean;
 }
 
 const Context = createContext<SettingContextType | undefined>(undefined);
-
 export const useSetting = () => {
   const context = useContext(Context);
   if (!context)
@@ -81,21 +89,29 @@ export const SettingProvider: React.FC<{ children?: React.ReactNode }> = ({
 }) => {
   const [settings, setSettings] = useState<Setting>(defaultSettings);
   const [isLoaded, setIsLoaded] = useState(false);
+  const writer = useRef(
+    createSettingsWriter<Setting>(defaultSettings, async (changes) => {
+      const entries = Object.entries(changes).map(
+        ([key, value]) => [key, JSON.stringify(value)] as [string, string],
+      );
+      await StorageWrapper.multiSet(entries);
+    }),
+  ).current;
 
   useEffect(() => {
     loadSettings().then((loadedSettings) => {
+      writer.replace(loadedSettings);
       setSettings(loadedSettings);
       setIsLoaded(true);
     });
   }, []);
 
-  const saveSettings = async (newSettings: Partial<Setting>) => {
-    const updatedSettings = { ...settings, ...newSettings };
-    setSettings(updatedSettings);
-    const entries = Object.entries(newSettings).map(
-      ([key, value]) => [key, JSON.stringify(value)] as [string, string],
-    );
-    await StorageWrapper.multiSet(entries);
+  const saveSettings = async (
+    newSettings: Partial<Setting> | ((previous: Setting) => Partial<Setting>),
+  ) => {
+    const { value, persisted } = writer.update(newSettings);
+    setSettings(value);
+    await persisted;
   };
 
   const loadSettings = async (): Promise<Setting> => {

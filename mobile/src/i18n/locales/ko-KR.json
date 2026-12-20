@@ -130,6 +130,17 @@
       "itemLabel_development": "개발자"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "기본값 (그룹 외·색상 미설정)",
+        "resetDefault": "기본값으로 되돌리기",
+        "reset": "색상 설정 해제",
+        "groups": "즐겨찾기 그룹",
+        "empty": "즐겨찾기 그룹이 없습니다.",
+        "unset": "설정 안 함",
+        "hex": "색상 코드"
+      },
+      "itemLabel_favoriteGroupColors": "친구 배지 색상",
+      "itemDescription_favoriteGroupColors": "기본 친구 배지 색상과 즐겨찾기 그룹별 색상을 설정합니다.",
       "groupLabel_user": "사용자",
       "itemLabel_displayFormat": "표시 형식",
       "itemDescription_displayFormat": "사용자 상세에 표시할 내용을 설정합니다.",

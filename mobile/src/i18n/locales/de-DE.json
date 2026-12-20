@@ -130,6 +130,17 @@
       "itemLabel_development": "Entwickler"
     },
     "setting_appearance": {
+      "favoriteGroupColors": {
+        "defaultColor": "Standard (ohne Gruppe oder Farbe)",
+        "resetDefault": "Auf Standard zurücksetzen",
+        "reset": "Farbe zurücksetzen",
+        "groups": "Favoritengruppen",
+        "empty": "Keine Favoritengruppen vorhanden.",
+        "unset": "Nicht festgelegt",
+        "hex": "Hex-Farbcode"
+      },
+      "itemLabel_favoriteGroupColors": "Farben der Freundesabzeichen",
+      "itemDescription_favoriteGroupColors": "Lege die Standardfarbe und Gruppenfarben für Freundesabzeichen fest.",
       "groupLabel_user": "Benutzer",
       "itemLabel_displayFormat": "Anzeigeformat",
       "itemDescription_displayFormat": "Lege fest, was in den Benutzerdetails angezeigt wird.",

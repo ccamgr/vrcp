@@ -10,6 +10,7 @@ import IconSymbol from "@/components/view/icon-components/IconView";
 import { useAuth } from "@/contexts/AuthContext";
 import { sessionParticipants } from "@/lib/funcs/sessionParticipants";
 import { useTranslation } from "react-i18next";
+import FriendBadge from "@/components/view/chip-badge/FriendBadge";
 
 export default function HistoryListView({
   sessions,
@@ -187,6 +188,7 @@ function PlayerTimelineRow({
   return (
     <View style={styles.playerRow}>
       <View style={styles.playerInfoRow}>
+        {!isSelf && <FriendBadge userId={player.userId} />}
         <Text
           style={[styles.playerName, { color: isSelf ? theme.colors.primary : theme.colors.text }]}
           numberOfLines={1}
@@ -434,12 +436,13 @@ const styles = StyleSheet.create({
   },
   playerInfoRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 4,
     marginBottom: 2,
   },
   playerName: {
     fontSize: 12,
-    maxWidth: "70%",
+    flex: 1,
   },
   playerDuration: {
     fontSize: 10,

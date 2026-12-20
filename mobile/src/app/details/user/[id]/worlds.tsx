@@ -96,7 +96,7 @@ export default function UserWorlds() {
       {isLoading && <LoadingIndicator absolute />}
       {isRefreshing && <LoadingIndicator absolute overlayOnly />}
       <FlatList
-        // key={`world-list-col-${cardViewColumns}`} // to re-render on column change
+        key={`columns-${cardViewColumns}`}
         data={worlds}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
