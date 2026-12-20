@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     left: 0,
     // borderColor: "red", borderStyle: "solid", borderWidth: 1,
   },
-  friendBadge: { top: 9, left: 9 },
+  friendBadge: { bottom: 9, left: 9 },
   icon: {
     aspectRatio: 1,
     overflow: "hidden",

@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     margin: spacing.small,
   },
-  friendBadge: { top: 9, left: 9 },
+  friendBadge: { bottom: 9, left: 9 },
   option: {
     position: "absolute",
     top: 0,

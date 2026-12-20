@@ -8,15 +8,18 @@ export default function FriendBadge({
   userId,
   isFriend,
   overlay = false,
+  size = 13,
   style,
 }: {
   userId?: string;
   isFriend?: boolean;
   overlay?: boolean;
+  size?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const { currentUserId, friendIds, colors, defaultColor } = useFriendBadges();
   const { t } = useTranslation();
+  const badgeSize = size + 5;
   if (
     !userId ||
     userId === currentUserId ||
@@ -28,11 +31,24 @@ export default function FriendBadge({
       accessible
       accessibilityLabel={t("pages.friends.label")}
       pointerEvents="none"
-      style={[styles.badge, overlay && styles.overlay, style]}
+      style={[
+        styles.badge,
+        { width: badgeSize, height: badgeSize },
+        overlay && [
+          styles.overlay,
+          {
+            transform: [
+              { translateX: -badgeSize / 2 },
+              { translateY: badgeSize / 2 },
+            ],
+          },
+        ],
+        style,
+      ]}
     >
       <IconSymbol
         name="people"
-        size={13}
+        size={size}
         color={resolveFriendBadgeColor(userId, colors, defaultColor)}
       />
     </View>
@@ -41,17 +57,13 @@ export default function FriendBadge({
 
 const styles = StyleSheet.create({
   badge: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
   overlay: {
     position: "absolute",
-    top: 0,
+    bottom: 0,
     left: 0,
     zIndex: 2,
-    transform: [{ translateX: -9 }, { translateY: -9 }],
   },
 });

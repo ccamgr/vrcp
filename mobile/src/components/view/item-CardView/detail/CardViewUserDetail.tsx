@@ -74,7 +74,7 @@ const CardViewUserDetail = ({
                   },
                 ]}
               />
-              <FriendBadge userId={user.id} isFriend={user.isFriend} overlay />
+              <FriendBadge userId={user.id} isFriend={user.isFriend} overlay size={17} style={styles.friendBadge} />
             </TouchableEx>
           </View>
           <View style={styles.underRowContainer}>
@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
     // for status spacing
     paddingBottom: fontSize.large + spacing.small * 2,
   },
+  friendBadge: { left: spacing.small + 4, bottom: 4 },
   icon: {
     aspectRatio: 1,
     overflow: "hidden",

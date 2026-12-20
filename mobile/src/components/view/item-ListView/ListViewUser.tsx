@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
   },
-  friendBadge: { top: 9, left: 9 },
+  friendBadge: { bottom: 9, left: 9 },
   icon: {
     aspectRatio: 1,
     overflow: "hidden",
