@@ -53,7 +53,7 @@ export default function HistoryRecord({
                 {t("historyRecords.recentWorlds")}
               </Text>
               <View style={styles.worlds}>
-                {user.worlds.map((item) => (
+                {user.worlds.slice(0, 9).map((item) => (
                   <RecentWorld key={item.worldId} world={item} />
                 ))}
               </View>
