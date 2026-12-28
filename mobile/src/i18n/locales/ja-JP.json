@@ -360,6 +360,8 @@
       "password_empty_error": "パスワードを入力してください。",
       "tfaCode_placeholder": "認証コード (例: 123456)",
       "save_credentials": "ユーザー名とパスワードを保存",
+      "save_credentials_help_title": "認証情報の保存について",
+      "save_credentials_help": "オフの場合、ログイン状態が無効になると、再ログインするまでバックグラウンドで通知を取得できないことがあります。",
       "button_login": "ログイン",
       "button_links": "ログインできない場合",
       "tfa_modal_text_totp": "認証アプリのコードを入力してください。",

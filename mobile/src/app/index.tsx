@@ -283,6 +283,16 @@ export default function Login() {
               <Text style={[styles.description, { color: theme.colors.text }]}>
                 {t("pages.login.save_credentials")}
               </Text>
+              <IconButton
+                name="help-circle-outline"
+                size={20}
+                accessibilityRole="button"
+                accessibilityLabel={t("pages.login.save_credentials_help_title")}
+                onPress={() => Alert.alert(
+                  t("pages.login.save_credentials_help_title"),
+                  t("pages.login.save_credentials_help"),
+                )}
+              />
             </View>
           </View>
           <View style={styles.containerHorizontal}>

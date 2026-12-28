@@ -360,6 +360,8 @@
       "password_empty_error": "密码不能为空．",
       "tfaCode_placeholder": "验证码 (例: 123456)",
       "save_credentials": "保存用户名和密码",
+      "save_credentials_help_title": "保存登录凭据",
+      "save_credentials_help": "关闭后，如果登录会话失效，后台通知可能会停止，直到您重新登录。",
       "button_login": "登录",
       "button_links": "无法登录？",
       "tfa_modal_text_totp": "请输入验证器应用中的 2FA 验证码．",

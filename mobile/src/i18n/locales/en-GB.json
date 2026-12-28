@@ -401,6 +401,8 @@
       "password_empty_error": "Password cannot be empty.",
       "tfaCode_placeholder": "code (e.g. 123456)",
       "save_credentials": "Save username and password",
+      "save_credentials_help_title": "Saving credentials",
+      "save_credentials_help": "If disabled, background notifications may stop when your session expires until you sign in again.",
       "button_login": "Login",
       "button_links": "Can't login?",
       "tfa_modal_text_totp": "Please enter your 2FA code from your authenticator app.",

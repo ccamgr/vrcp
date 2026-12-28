@@ -14,6 +14,7 @@ import StorageWrapper from "@/lib/wrappers/storageWrapper";
 import axios from "axios";
 import { clearAccountQueries } from "@/lib/queryClient";
 import { isCurrentAccount, isRequiresTwoFactorAuth } from "@/lib/vrcapiModels";
+import { BACKGROUND_REAUTH_BLOCKED_USER_ID, withAuthMutationLock } from "@/lib/backgroundAuth";
 
 type AuthUser = {
   id?: string;
@@ -75,6 +76,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
       StorageWrapper.removeItemAsync("auth_user_id"),
       StorageWrapper.removeItemAsync("auth_user_displayName"),
       StorageWrapper.removeItemAsync("auth_user_icon"),
+      StorageWrapper.removeItemAsync(BACKGROUND_REAUTH_BLOCKED_USER_ID),
       SecureStore.deleteItemAsync("auth_authCookie"),
       SecureStore.deleteItemAsync("auth_2faCookie"),
       SecureStore.deleteItemAsync("auth_secret_username"),
@@ -93,7 +95,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
     setPendingTFA(undefined);
   };
 
-  const login = async (param: LoginParam): Promise<LoginRes> => {
+  const loginUnlocked = async (param: LoginParam): Promise<LoginRes> => {
     setIsLoading(true);
     if (!param.skipLogout) {
       pendingAuthCookieRef.current = undefined;
@@ -147,6 +149,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
             ["auth_user_displayName", currentAccount.displayName ?? ""],
             ["auth_user_icon", currentAccount.iconUrl ?? ""],
           ]);
+          await StorageWrapper.removeItemAsync(BACKGROUND_REAUTH_BLOCKED_USER_ID);
 
           if (param.saveSecret) {
             await Promise.all([
@@ -214,6 +217,9 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
     }
   };
 
+  const login = async (param: LoginParam): Promise<LoginRes> =>
+    withAuthMutationLock(() => loginUnlocked(param));
+
   const verify = async ({ code, mode }: VerifyParam): Promise<VerifyRes> => {
     const api =
       pendingAuthenticationApiRef.current ?? new AuthenticationApi(vrc.config);
@@ -261,7 +267,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
     }
   };
 
-  const logout = async () => {
+  const logout = async () => withAuthMutationLock(async () => {
     setIsLoading(true);
     try {
       try {
@@ -283,7 +289,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
       setUser(undefined);
       setIsLoading(false);
     }
-  };
+  });
 
   const autoLogin = async () => {
     if (autoLoginInFlightRef.current) {
@@ -291,7 +297,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
       return autoLoginInFlightRef.current;
     }
 
-    const attempt = (async () => {
+    const attempt = withAuthMutationLock(async () => {
       setIsLoading(true);
       try {
         const storedData = await Promise.all([
@@ -396,7 +402,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
             console.log("token expired or invalid, attempting re-login.");
             if (username && password) {
               console.log("Attempting automatic login with saved credentials.");
-              const loginRes = await login({
+              const loginRes = await loginUnlocked({
                 username,
                 password,
                 saveSecret: true,
@@ -421,7 +427,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
           console.log(
             "No saved token found; attempting automatic login with saved credentials.",
           );
-          const loginRes = await login({
+          const loginRes = await loginUnlocked({
             username,
             password,
             saveSecret: true,
@@ -453,7 +459,7 @@ const AuthProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
         }
         setIsLoading(false);
       }
-    })();
+    });
 
     autoLoginInFlightRef.current = attempt;
     try {

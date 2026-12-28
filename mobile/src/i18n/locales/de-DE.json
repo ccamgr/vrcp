@@ -401,6 +401,8 @@
       "password_empty_error": "Passwort darf nicht leer sein.",
       "tfaCode_placeholder": "Code (z. B. 123456)",
       "save_credentials": "Benutzername und Passwort speichern",
+      "save_credentials_help_title": "Anmeldedaten speichern",
+      "save_credentials_help": "Ist diese Option deaktiviert, werden bei Ablauf der Sitzung möglicherweise keine Benachrichtigungen im Hintergrund abgerufen, bis du dich erneut anmeldest.",
       "button_login": "Anmelden",
       "button_links": "Anmeldung nicht möglich?",
       "tfa_modal_text_totp": "Bitte geben Sie den 2FA-Code aus Ihrer Authenticator-App ein.",
