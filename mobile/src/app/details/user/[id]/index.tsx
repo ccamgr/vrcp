@@ -1,4 +1,5 @@
 import GenericScreen from "@/components/layout/GenericScreen";
+import { ProfileAppearanceScope } from "@/contexts/ProfileAppearanceContext";
 import DetailItemContainer from "@/components/features/DetailItemContainer";
 import LinkChip from "@/components/view/chip-badge/LinkChip";
 import CardViewUserDetail from "@/components/view/item-CardView/detail/CardViewUserDetail";
@@ -322,13 +323,13 @@ export default function UserDetail() {
   useSideMenu(menuItems);
 
   return (
+    <ProfileAppearanceScope profile={publicProfile}>
     <GenericScreen>
       {user && displayUser ? (
         <View style={{ flex: 1 }}>
           {isRefreshing && <LoadingIndicator absolute overlayOnly />}
           <CardViewUserDetail
             user={displayUser}
-            profile={publicProfile}
             onPress={() =>
               user &&
               setPreview({
@@ -517,6 +518,7 @@ export default function UserDetail() {
         cancelTitle={t("components.confirmDialog.cancel")}
       />
     </GenericScreen>
+    </ProfileAppearanceScope>
   );
 }
 

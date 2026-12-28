@@ -3,6 +3,7 @@ import { Text } from "@react-navigation/elements";
 import { useTheme } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 import IconButton from "../view/icon-components/IconButton";
+import { useProfileAppearance } from "@/contexts/ProfileAppearanceContext";
 import { SupportedIconNames } from "../view/icon-components/utils";
 
 interface Props {
@@ -16,11 +17,23 @@ interface Props {
 
 const DetailItemContainer = ({ title, children, iconButtonConfig }: Props) => {
   const theme = useTheme();
+  const appearance = useProfileAppearance();
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        appearance?.gradient && { backgroundColor: theme.colors.background },
+      ]}
+    >
       <View style={styles.onBorderLine}>
         <Text
-          style={[styles.title, { backgroundColor: theme.colors.background }]}
+          style={[
+            styles.title,
+            {
+              backgroundColor: theme.colors.background,
+              color: appearance?.subtextColor ?? theme.colors.text,
+            },
+          ]}
         >
           {title}
         </Text>
@@ -33,6 +46,7 @@ const DetailItemContainer = ({ title, children, iconButtonConfig }: Props) => {
                   styles.icon,
                   { backgroundColor: theme.colors.background },
                 ]}
+                color={appearance?.iconColor}
                 name={conf.name ?? "edit"}
                 size={fontSize.large}
                 onPress={conf.onPress}

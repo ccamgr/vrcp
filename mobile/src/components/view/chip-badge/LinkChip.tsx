@@ -3,6 +3,7 @@ import { Text } from "@react-navigation/elements";
 import { useTheme } from "@react-navigation/native";
 import { Linking } from "react-native";
 import IconButton from "../icon-components/IconButton";
+import { useProfileAppearance } from "@/contexts/ProfileAppearanceContext";
 
 interface Props {
   url: string | undefined;
@@ -10,9 +11,11 @@ interface Props {
 }
 const LinkChip = ({ url, text }: Props) => {
   const theme = useTheme();
+  const appearance = useProfileAppearance();
   return (
     <IconButton
       name="link"
+      color={appearance?.iconColor}
       size={fontSize.large}
       accessibilityRole="link"
       accessibilityLabel={text || url}
@@ -35,7 +38,7 @@ const LinkChip = ({ url, text }: Props) => {
           paddingLeft: spacing.small,
           flexShrink: 1,
           minWidth: 0,
-          color: theme.colors.text,
+          color: appearance?.buttonColor ?? theme.colors.text,
           textDecorationLine: "underline",
         }}
       >

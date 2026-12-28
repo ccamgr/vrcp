@@ -14,10 +14,8 @@ import BaseCardView from "../BaseCardView";
 import { TouchableEx } from "@/components/CustomElements";
 import CachedImage from "@/components/CachedImage";
 import FriendBadge from "../../chip-badge/FriendBadge";
-import { PublicProfile } from "@/generated/vrcapi";
-import { useSetting } from "@/contexts/SettingContext";
+import { useProfileAppearance } from "@/contexts/ProfileAppearanceContext";
 import { LinearGradient } from "expo-linear-gradient";
-import { getProfileColor, getProfileGradient } from "@/lib/profileTheme";
 
 interface Props {
   user: UserLike;
@@ -29,7 +27,6 @@ interface Props {
   onLongPressIcon?: () => void;
 
   isMe?: boolean;
-  profile?: PublicProfile;
 
   [key: string]: any;
 }
@@ -43,13 +40,12 @@ const CardViewUserDetail = ({
   onPressIcon,
   onLongPressIcon,
   isMe = false,
-  profile,
   ...rest
 }: Props) => {
   const theme = useTheme();
-  const { settings } = useSetting();
-  const gradient = settings.uiOptions_showProfileTheme ? getProfileGradient(profile) : undefined;
-  const subtextColor = gradient ? getProfileColor(profile?.themeSubtextColor) : undefined;
+  const appearance = useProfileAppearance();
+  const gradient = appearance?.gradient;
+  const subtextColor = appearance?.subtextColor;
   return (
     <BaseCardView
       data={user}
@@ -58,7 +54,15 @@ const CardViewUserDetail = ({
       onPress={onPress}
       onLongPress={onLongPress}
       FooterStyle={styles.footer}
-      FooterBackground={gradient ? <LinearGradient colors={gradient} pointerEvents="none" style={StyleSheet.absoluteFill} /> : undefined}
+      FooterBackground={
+        gradient ? (
+          <LinearGradient
+            colors={gradient}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
+        ) : undefined
+      }
       TitleStyle={[styles.name, { color: getTrustRankColor(user, false) }]}
       OverlapComponents={
         <>
@@ -84,7 +88,11 @@ const CardViewUserDetail = ({
                 size={fontSize.medium}
                 style={{ color: getStatusColor(user) }}
               />
-              <Text style={[styles.status, subtextColor && { color: subtextColor }]}>{user.statusDescription}</Text>
+              <Text
+                style={[styles.status, subtextColor && { color: subtextColor }]}
+              >
+                {user.statusDescription}
+              </Text>
             </View>
             <View style={styles.badgesContainer}></View>
           </View>

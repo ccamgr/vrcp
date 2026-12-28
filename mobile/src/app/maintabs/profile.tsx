@@ -1,4 +1,5 @@
 import GenericScreen from "@/components/layout/GenericScreen";
+import { ProfileAppearanceScope } from "@/contexts/ProfileAppearanceContext";
 import DetailItemContainer from "@/components/features/DetailItemContainer";
 import BadgeChip from "@/components/view/chip-badge/BadgeChip";
 import LinkChip from "@/components/view/chip-badge/LinkChip";
@@ -152,13 +153,13 @@ export default function Profile() {
   useSideMenu(menuItems);
 
   return (
+    <ProfileAppearanceScope profile={publicProfile}>
     <GenericScreen>
       {currentUser && profileUser ? (
         <View style={{ height: "100%" }}>
           {isRefreshing && <LoadingIndicator absolute overlayOnly />}
           <CardViewUserDetail
             user={profileUser}
-            profile={publicProfile}
             style={[styles.cardView]}
             onPress={() =>
               currentUser &&
@@ -274,6 +275,7 @@ export default function Profile() {
         setOpen={setOpenChangeBioLinks}
       />
     </GenericScreen>
+    </ProfileAppearanceScope>
   );
 }
 
