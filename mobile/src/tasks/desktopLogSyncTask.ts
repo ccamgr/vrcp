@@ -6,17 +6,16 @@ import migrations from "@/db/migration/migrations";
 import StorageWrapper from "@/lib/wrappers/storageWrapper";
 import { syncDesktopLogs } from "@/lib/funcs/syncDesktopLogs";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
+import { isBackgroundSyncDue } from "@/lib/backgroundSchedule";
 
 export const DESKTOP_LOG_SYNC_TASK_NAME = "BACKGROUND_DESKTOP_LOG_SYNC_TASK";
+const LAST_ATTEMPT_KEY = "BACKGROUND_DESKTOP_LOG_SYNC_LAST_ATTEMPT";
 
 TaskManager.defineTask(DESKTOP_LOG_SYNC_TASK_NAME, async () => {
   const now = new Date();
   console.log(`[Desktop Log Sync Task] Executed at: ${now.toISOString()}`);
 
   try {
-    await migrate(db, migrations);
-
-    // Retrieve the desktop app URL from storage directly
     const storedDesktopUrl = await StorageWrapper.getItemAsync(
       "otherOptions_desktopAppURL",
     );
@@ -28,6 +27,14 @@ TaskManager.defineTask(DESKTOP_LOG_SYNC_TASK_NAME, async () => {
       );
       return BackgroundTask.BackgroundTaskResult.Success;
     }
+
+    const nowMs = Date.now();
+    const lastAttempt = await StorageWrapper.getItemAsync(LAST_ATTEMPT_KEY);
+    if (!isBackgroundSyncDue(lastAttempt, nowMs)) {
+      return BackgroundTask.BackgroundTaskResult.Success;
+    }
+    await StorageWrapper.setItemAsync(LAST_ATTEMPT_KEY, String(nowMs));
+    await migrate(db, migrations);
 
     console.log("[Desktop Log Sync Task] Starting sync...");
 
